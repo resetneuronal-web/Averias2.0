@@ -1,0 +1,21 @@
+# Historial de averías (app para mantenimiento de un matadero de pollos)
+
+Web app instalable (PWA), un solo `index.html` sin dependencias, pensada para móvil y para funcionar SIN cobertura. Publicada con GitHub Pages en https://resetneuronal-web.github.io/Averias2.0/
+
+## Archivos (deben estar en la raíz con estos nombres exactos)
+index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png, apple-touch-icon.png
+
+## Reglas del proyecto
+- Idioma de la interfaz y de las respuestas: español.
+- El usuario trabaja solo desde el móvil (Android y iPhone). Botones grandes, uso con guantes, modo claro/oscuro automático.
+- Datos en IndexedDB (base `averias`, versión 3): almacenes `registros`, `intercambios` y `parte`.
+- Compartir con compañeros: exportar/importar archivo JSON (WhatsApp). Registros con notas que se fusionan sin duplicar.
+- PRIVACIDAD: el "parte diario" (almacén `parte`) es PERSONAL. Nunca debe incluirse en las exportaciones de averías. La copia personal usa `tipo:"parte-personal"` y el importador compartido debe rechazarla.
+- Cada vez que cambie `index.html`, subir la versión de caché en `sw.js` (ahora `averias-v6`) para que los móviles se actualicen.
+- Máquinas: Rapid, cortador de alas enteras, de puntas, de blanquetas, IQF y 13 envasadoras Mondini. Categorías en desplegables: «Líneas y cortadoras» y «Envasadoras Mondini».
+
+## Estado
+Versión 6. Funciona en Android. Pendiente: probar en iPhone (Safari, Añadir a pantalla de inicio, modo avión).
+
+## Para probar
+`python3 -m http.server 8000` y abrir http://localhost:8000 (Playwright disponible para pruebas con navegador).
