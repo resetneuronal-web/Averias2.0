@@ -72,7 +72,7 @@ input[type=search]{margin-bottom:4px}
 .rec.open{border-left:8px solid var(--amb)}
 .rec.stop{border-left:8px solid var(--mal)}
 .rec .meta{font-size:14px;color:var(--gris);margin-bottom:3px}
-.rec .sint{font-weight:700;font-size:18px;line-height:1.25;padding-right:26px}
+.rec .sint{font-weight:700;font-size:18px;line-height:1.25;padding-right:36px}
 .rec .sol{font-size:15px;color:var(--ok);margin-top:6px}
 .rec .sol.pend{color:var(--amb-t)}
 .rec .cam{position:absolute;right:12px;top:12px}
@@ -92,9 +92,8 @@ input[type=search]{margin-bottom:4px}
 .campo div{white-space:pre-wrap;word-break:break-word}
 .campo.dest{border-left:8px solid var(--amb);background:var(--amb-bg)}
 .nota,.log{background:var(--sup);border:1.5px solid var(--borde);border-left:6px solid var(--azul);border-radius:12px;padding:11px 14px;margin-bottom:10px}
-.nota div:last-child,.log div:last-child{white-space:pre-wrap;word-break:break-word}
+.nota>.meta+div,.log div:last-child{white-space:pre-wrap;word-break:break-word}
 .log.rx{border-left-color:var(--ok)}
-.foto{width:100%;border-radius:12px;margin-top:12px;border:1.5px solid var(--borde)}
 .vacio{color:var(--gris);text-align:center;padding:28px 0}
 .datos{margin-top:30px;background:var(--sup);border:1.5px solid var(--borde);border-radius:12px;padding:2px 14px 16px}
 .datos h2{margin:16px 0 4px}
@@ -103,7 +102,27 @@ input[type=search]{margin-bottom:4px}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 28px);max-width:612px;min-height:60px;background:var(--azul);color:var(--azul-t);border:0;border-radius:16px;font-weight:800;font-size:18px;box-shadow:0 6px 20px rgba(0,0,0,.28)}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--txt);color:var(--fondo);padding:12px 18px;border-radius:24px;font-size:16px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:calc(100% - 28px);text-align:center}
 #toast.on{opacity:1}
-#prev img{width:100%;border-radius:12px;margin-top:8px}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.fotos>*{position:relative;padding:0;border:0;background:none;border-radius:12px;min-width:0}
+.fotos img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1.5px solid var(--borde)}
+.fotos.una{grid-template-columns:1fr}.fotos.una img{aspect-ratio:auto;max-height:70vh}
+.fotos .quita{position:absolute;right:6px;top:6px;width:52px;height:52px;border:2px solid #fff;border-radius:50%;background:#c8372d;color:#fff;font-size:22px;font-weight:800;line-height:1}
+.nota .fotos{grid-template-columns:1fr 1fr 1fr}
+#visor{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000}
+#visor img{width:100%;height:100%;object-fit:contain}
+#visor button{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));min-height:56px;padding:0 32px;border:2px solid #fff;border-radius:14px;background:#000;color:#fff;font-weight:800;font-size:18px}
+.barra.toca{display:block;width:100%;min-height:58px;text-align:left;background:var(--sup);color:var(--txt);border:1.5px solid var(--borde);border-radius:12px;padding:10px 14px}
+.rep{background:var(--sup);border:1.5px solid var(--borde);border-radius:12px;margin-bottom:10px}
+.rep summary{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 14px;cursor:pointer;list-style:none}
+.rep summary::-webkit-details-marker{display:none}
+.rep summary span{flex:1;font-weight:700;line-height:1.25}
+.rep summary small{display:block;font-weight:400;font-size:14px;color:var(--gris)}
+.rep .veces{flex:none;font-size:22px;color:var(--azul)}
+.rep[open] .chev{transform:rotate(180deg)}
+.rep>div{padding:0 10px}
+.cifras{display:flex;gap:10px;margin:0 0 6px}
+.cifras div{flex:1;background:var(--sup);border:1.5px solid var(--borde);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--gris)}
+.cifras b{display:block;font-size:28px;line-height:1.15;color:var(--txt)}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 
 .marcha{display:flex;align-items:center;gap:12px;background:var(--azul-bg);border:1.5px solid var(--azul);border-radius:12px;padding:10px 12px 10px 14px;margin:0 0 12px}
@@ -159,6 +178,7 @@ input[type=search]{margin-bottom:4px}
 <body>
 <main id="app"></main>
 <div id="toast"></div>
+<dialog id="visor" aria-label="Foto"><img alt="Foto de la avería"><button data-act="cierrafoto">Cerrar</button></dialog>
 <script>
 const MAQUINAS=[
  {id:'rapid',n:'Rapid',g:'Líneas y cortadoras'},
@@ -183,7 +203,7 @@ const fmtLargo=iso=>new Date(iso).toLocaleString('es-ES',{day:'numeric',month:'l
 const corto=(s,n=90)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s};
 const nomMaq=id=>maqMap[id]?maqMap[id].n:id;
 
-let db=null,recs=[],logs=[],view={name:'home'},q='',fotoTemp=null;
+let db=null,recs=[],logs=[],view={name:'home'},q='',fotosTemp=[];
 const catAbiertas=new Set();
 
 /* ---------- Estado de las averías ---------- */
@@ -431,6 +451,35 @@ function buscar(list,texto){
   }).sort(ordenRecientes);
 }
 
+/* ---------- Fotos ----------
+   La primera va en 'foto' (así la ven los móviles con la versión 7 o anterior) y las demás en 'fotos'. Las notas usan solo 'fotos'. */
+const MAX_FOTOS=6;
+const fotosDe=r=>[r.foto,...(r.fotos||[])].filter(Boolean);
+const cuantasFotos=r=>fotosDe(r).length+(r.notas||[]).reduce((n,x)=>n+(x.fotos||[]).length,0);
+const galeria=l=>l.length?`<div class="fotos${l.length===1?' una':''}">${l.map((f,i)=>`<button type="button" data-act="verfoto" aria-label="Ver foto ${i+1} en grande"><img src="${esc(f)}" alt=""></button>`).join('')}</div>`:'';
+const cajaFotos=()=>`<div class="l">Fotos <small>(opcional, hasta ${MAX_FOTOS})</small></div>
+  <div class="fila" style="margin-top:0">
+    <label class="btn">📷 Hacer foto<input id="f-cam" type="file" accept="image/*" capture="environment" hidden></label>
+    <label class="btn">🖼 Galería<input id="f-gal" type="file" accept="image/*" multiple hidden></label>
+  </div>
+  <div id="prev"></div>`;
+function pintaFotos(){
+  const c=$('#prev');if(!c)return;
+  c.innerHTML=fotosTemp.length?`<div class="fotos">${fotosTemp.map((f,i)=>`<div><img src="${esc(f)}" alt="Foto ${i+1}"><button type="button" class="quita" data-act="quitarfoto" data-i="${i}" aria-label="Quitar foto ${i+1}">✕</button></div>`).join('')}</div>`:'';
+}
+async function anadeFotos(files){
+  const v=view;let mal=0,sobran=0;
+  for(const f of files){
+    if(fotosTemp.length>=MAX_FOTOS){sobran++;continue}
+    try{const d=await comprimir(f);if(view!==v)return;   // ya se ha ido a otra pantalla
+      if(fotosTemp.length<MAX_FOTOS)fotosTemp=[...fotosTemp,d];else sobran++;
+    }catch(err){mal++}
+  }
+  pintaFotos();ensuciaBorr();
+  if(sobran)toast(`Máximo ${MAX_FOTOS} fotos: ${sobran} sin añadir`);
+  else if(mal)toast(mal===1?'No se pudo cargar una foto':`No se pudieron cargar ${mal} fotos`);
+}
+
 function comprimir(file){return new Promise((res,rej)=>{
   const img=new Image(),url=URL.createObjectURL(file);
   img.onload=()=>{
@@ -453,7 +502,8 @@ const claveBorr=v=>v.name==='form'||v.name==='nota'?BORR+v.name+':'+(v.id||'nuev
 const leeBorr=k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}};
 const quitaBorr=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const camposForm=()=>Object.fromEntries([...document.querySelectorAll('#app input[id]:not([type=file]),#app textarea[id],#app select[id]')].map(e=>[e.id,e.value]));
-const fotoIni=v=>{const r=v.id?recs.find(x=>x.id===v.id):null;return r&&r.foto||null};
+const fotosIni=v=>{const r=v.name==='form'&&v.id?recs.find(x=>x.id===v.id):null;return r?fotosDe(r):[]};
+const fotosBorr=b=>!b?null:b.fotos||('foto' in b?[b.foto].filter(Boolean):null);   // 'foto': borradores de la versión 7
 function ensuciaBorr(){borrSucio=true;clearTimeout(borrT);borrT=setTimeout(guardaBorr,400)}
 function guardaBorr(){   // devuelve true si queda un borrador nuevo guardado
   clearTimeout(borrT);
@@ -462,11 +512,11 @@ function guardaBorr(){   // devuelve true si queda un borrador nuevo guardado
   const ahora=camposForm(),campos={};
   for(const i in ahora)if(ahora[i]!==formIni[i])campos[i]=ahora[i];
   const b={v:{name:view.name,id:view.id,maquina:view.maquina},campos,ts:Date.now()};
-  if(view.name==='form'&&(fotoTemp||null)!==fotoIni(view))b.foto=fotoTemp||null;
+  if(fotosTemp.join()!==fotosIni(view).join())b.fotos=fotosTemp;
   const cuenta=Object.keys(campos).some(i=>view.id?!/-autor$/.test(i):$('#'+i).tagName==='TEXTAREA'||i==='f-rec');
-  if(!cuenta&&!('foto' in b)){quitaBorr(k);return false}
+  if(!cuenta&&!b.fotos){quitaBorr(k);return false}
   try{localStorage.setItem(k,JSON.stringify(b));return true}catch(e){}
-  try{delete b.foto;localStorage.setItem(k,JSON.stringify(b));return true}catch(e){return false}   // sin sitio para la foto
+  try{delete b.fotos;localStorage.setItem(k,JSON.stringify(b));return true}catch(e){return false}   // sin sitio para las fotos
 }
 const hayBorr=v=>{const k=claveBorr(v);return !!(k&&lsGet(k))};
 function descartaBorr(v){borrSucio=false;clearTimeout(borrT);quitaBorr(claveBorr(v))}
@@ -503,7 +553,8 @@ function nav(v,push=true){
   if(guardaBorr()||hayBorr(view))toast('Guardado como borrador');
   if(v.name!==view.name||v.id!==view.id)q='';
   view=v;
-  if(v.name==='form'){const r=v.id?recs.find(x=>x.id===v.id):null;fotoTemp=r?r.foto:null;const b=leeBorr(claveBorr(v));if(b&&'foto' in b)fotoTemp=b.foto}
+  if(v.name==='form'||v.name==='nota')fotosTemp=fotosBorr(leeBorr(claveBorr(v)))||fotosIni(v);
+  const vis=$('#visor');if(vis.open)vis.close();
   if(v.name==='pform'){const pe=v.id?parte.find(x=>x.id===v.id):null;avSel=pe?(pe.averiaId||''):(v.av||'')}
   if(push){try{history.pushState(v,'')}catch(e){}}
   render();window.scrollTo(0,0);
@@ -537,7 +588,7 @@ function cardRec(r,showMaq,conCausa){
     <div class="meta">${showMaq?'<b>'+esc(nomMaq(r.maquina))+'</b> · ':''}${fmt(cuando)}${quien?' · '+esc(quien):''}</div>
     <div class="sint">${esc(r.sintoma)}</div>
     <div>${badges(r)}</div>${conCausa&&r.causa?`<div class="cau">Causa: ${esc(corto(r.causa))}</div>`:''}${pie}
-    ${r.foto?'<span class="cam">📷</span>':''}</button>`;
+    ${cuantasFotos(r)?`<span class="cam">📷${cuantasFotos(r)>1?' '+cuantasFotos(r):''}</span>`:''}</button>`;
 }
 
 function homeLista(){
@@ -576,6 +627,7 @@ function vHome(){
   ${marcha()}${borradoresHome()}${parteCard()}
   <input id="buscar" type="search" placeholder="Buscar avería, máquina, solución…" value="${esc(q)}" data-search="home">
   <div id="lista">${homeLista()}</div>
+  <button class="btn ancho" style="margin-top:14px" data-act="resumen" data-m="">📊 Resumen por máquina</button>
   <section class="datos">
     <h2>Compartir con compañeros</h2>
     <p>${ult?'Último envío: '+fmtLargo(new Date(ult).toISOString()):'Todavía no has enviado nada.'}</p>
@@ -610,6 +662,7 @@ function vMachine(){
   ${marcha()}
   <button class="primario" data-act="nuevo" data-m="${esc(view.id)}">＋ Registrar avería</button>
   <button class="btn ancho" data-act="pstart" data-m="${esc(view.id)}" data-av="">⏱ Empezar mi parte en esta máquina</button>
+  <button class="btn ancho" data-act="resumen" data-m="${esc(view.id)}">📊 Resumen de esta máquina</button>
   <input id="buscar" type="search" placeholder="Buscar en esta máquina…" value="${esc(q)}" data-search="machine">
   <div id="lista" style="margin-top:12px">${maqLista()}</div>`;
 }
@@ -630,8 +683,8 @@ function vVer(){
   ${e!=='resuelta'?campo('Falta por probar',r.pendiente,true):''}
   ${campo('Se ha probado',r.probado)}${campo('Sospechas',r.sospecha)}
   ${campo('Causa',r.causa)}${e==='resuelta'?campo('Solución',r.solucion):''}${campo('Recambios',r.recambios)}
-  ${r.foto?`<img class="foto" src="${r.foto}" alt="Foto de la avería">`:''}
-  ${ns.length?`<h2>Diario (${ns.length})</h2>`+ns.map(n=>`<div class="nota"><div class="meta">${fmtLargo(n.fecha)}${n.autor?' · '+esc(n.autor):''}${n.cambio?' · → <b>'+ESTADOS[n.cambio]+'</b>':''}</div><div>${esc(n.texto)}</div></div>`).join(''):''}
+  ${galeria(fotosDe(r))}
+  ${ns.length?`<h2>Diario (${ns.length})</h2>`+ns.map(n=>`<div class="nota"><div class="meta">${fmtLargo(n.fecha)}${n.autor?' · '+esc(n.autor):''}${n.cambio?' · → <b>'+ESTADOS[n.cambio]+'</b>':''}</div><div>${esc(n.texto)}</div>${galeria(n.fotos||[])}</div>`).join(''):''}
   <div class="fila">
     <button class="btn" data-act="editar" data-id="${r.id}">Editar</button>
     <button class="btn peligro" data-act="borrar" data-id="${r.id}">Borrar</button>
@@ -651,6 +704,7 @@ function vNota(){
   <textarea id="n-texto"></textarea>
   <label class="l" for="n-pend">Falta por probar <small>(para quien la retome)</small></label>
   <textarea id="n-pend">${esc(r.pendiente||'')}</textarea>
+  ${cajaFotos()}
   <div class="l">Estado de la máquina</div>
   ${segParada('n-parada',pv)}
   <div class="l">Estado de la avería</div>
@@ -660,6 +714,8 @@ function vNota(){
     <textarea id="n-sol">${esc(r.solucion||'')}</textarea>
     <label class="l" for="n-causa">Causa encontrada <small>(opcional)</small></label>
     <textarea id="n-causa">${esc(r.causa||'')}</textarea>
+    <label class="l" for="n-rec">Recambios usados <small>(opcional, separados por comas)</small></label>
+    <input id="n-rec" value="${esc(r.recambios||'')}">
   </div>
   <label class="l" for="n-autor">Tu nombre</label>
   <input id="n-autor" value="${esc(lsGet('autor'))}" list="autores" autocomplete="off">
@@ -700,9 +756,7 @@ function vForm(){
   </div>
   <div class="l">Estado de la máquina</div>
   ${segParada('f-parada',pv)}
-  <div class="l">Foto <small>(opcional)</small></div>
-  <label class="btn ancho" style="margin:0">📷 Hacer o elegir foto<input id="f-foto" type="file" accept="image/*" hidden></label>
-  <div id="prev">${fotoTemp?`<img src="${fotoTemp}" alt=""><div class="fila"><button class="btn peligro" data-act="quitarfoto">Quitar foto</button></div>`:''}</div>
+  ${cajaFotos()}
   ${autor?'':cajaAutor}
   <details class="mas"${r?' open':''}><summary><span>Más detalles<small>Pruebas, sospechas, causa, recambios, fecha</small></span><i class="chev" aria-hidden="true">▾</i></summary>
   <div id="mas-in">
@@ -714,7 +768,7 @@ function vForm(){
     <textarea id="f-sosp">${esc(r?r.sospecha||'':'')}</textarea>
     <label class="l" for="f-pend">Falta por probar</label>
     <textarea id="f-pend">${esc(r?r.pendiente||'':'')}</textarea>
-    <label class="l" for="f-rec">Recambios usados</label>
+    <label class="l" for="f-rec">Recambios usados <small>(separados por comas)</small></label>
     <input id="f-rec" value="${esc(r?r.recambios:'')}">
     ${autor?cajaAutor:''}
     <label class="l" for="f-fecha">Fecha y hora</label>
@@ -736,13 +790,68 @@ function vHist(){
   ${items||'<p class="vacio">Todavía no hay envíos ni importaciones.</p>'}`;
 }
 
+/* ---------- Resumen por máquina ---------- */
+let resRango='ano';
+const veces=n=>n===1?'1 vez':n+' veces';
+function delRango(l){
+  if(resRango==='todo')return l;
+  const d=new Date();if(resRango==='mes')d.setDate(d.getDate()-30);else d.setFullYear(d.getFullYear()-1);
+  return l.filter(r=>new Date(r.fecha)>=d);
+}
+/* Agrupa síntomas con más de la mitad de las palabras en común */
+function repetidas(l){
+  const gs=[];
+  l.slice().sort((a,b)=>new Date(b.fecha)-new Date(a.fecha)).forEach(r=>{
+    const ps=palabras(r.sintoma);if(!ps.length)return;
+    const g=gs.find(g=>g.ps.filter(w=>ps.includes(w)).length/Math.max(g.ps.length,ps.length)>.5);
+    if(g)g.l.push(r);else gs.push({ps,l:[r]});
+  });
+  return gs.filter(g=>g.l.length>1).sort((a,b)=>b.l.length-a.l.length);
+}
+/* El campo es texto libre: separa por comas o «y», quita la cantidad y junta singular y plural. Cuenta averías, no unidades. */
+function recambiosDe(l){
+  const m=new Map();
+  l.forEach(r=>{
+    const vistos=new Set();
+    String(r.recambios||'').split(/,(?!\d)|[;\n]|\s\+\s|\s+y\s+/).forEach(t=>{
+      const n=t.trim().replace(/^\d{1,2}\s*(?:x|uds?\.?|unidades)?\s+(?:de\s+)?/i,'').replace(/\.$/,'').trim();
+      const k=norm(n).split(/\s+/).map(w=>w.replace(/s$/,'').replace(/e$/,'')).join(' ');
+      if(!/[a-z0-9]/.test(k)||/^(no|nada|ninguno|ninguna)$/.test(norm(n))||vistos.has(k))return;
+      vistos.add(k);const x=m.get(k)||{n:n[0].toUpperCase()+n.slice(1),c:0};x.c++;m.set(k,x);
+    });
+  });
+  return [...m.values()].sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'es'));
+}
+function vResumen(){
+  const id=view.id,todas=vivos().filter(r=>!id||r.maquina===id),l=delRango(todas);
+  const ab=todas.filter(r=>estadoDe(r)!=='resuelta'),pa=ab.filter(r=>r.parada===true).length;
+  const tabs=[['mes','30 días'],['ano','12 meses'],['todo','Todo']].map(([k,n])=>`<button class="tab${resRango===k?' on':''}" data-act="rrango" data-r="${k}" aria-pressed="${resRango===k}">${n}</button>`).join('');
+  let h=`<div class="top"><button class="back" data-act="${id?'maq':'home'}" data-id="${esc(id)}">← ${id?esc(nomMaq(id)):'Inicio'}</button></div>
+  <h1>${id?'Resumen: '+esc(nomMaq(id)):'Resumen por máquina'}</h1>
+  <div class="tabs">${tabs}</div>
+  <div class="cifras"><div><b>${l.length}</b>avería${l.length===1?'':'s'}</div><div><b>${ab.length}</b>abierta${ab.length===1?'':'s'} ahora</div><div><b>${pa}</b>parada${pa===1?'':'s'} ahora</div></div>`;
+  if(!l.length)return h+'<p class="vacio">Sin averías en este periodo.</p>';
+  if(id){
+    const rs=repetidas(l);
+    h+='<h2>Lo que se repite</h2>'+(rs.length?rs.map(g=>`<details class="rep"><summary><b class="veces">${g.l.length}×</b><span>${esc(corto(g.l[0].sintoma,80))}<small>Última: ${fmt(g.l[0].fecha)}</small></span><i class="chev" aria-hidden="true">▾</i></summary><div>${g.l.map(r=>cardRec(r,false,true)).join('')}</div></details>`).join(''):'<p class="meta">Ninguna avería parecida se ha repetido.</p>');
+  }else{
+    const c=new Map();l.forEach(r=>c.set(r.maquina,(c.get(r.maquina)||0)+1));
+    const o=[...c.entries()].sort((a,b)=>b[1]-a[1]);
+    h+='<h2>Máquinas con más averías</h2>'+o.map(([k,n])=>`<button class="barra toca" data-act="resumen" data-m="${esc(k)}"><span class="barra-t"><span>${esc(nomMaq(k))}</span><b>${n}</b></span><span class="barra-f" style="display:block"><i style="width:${Math.max(3,Math.round(n*100/o[0][1]))}%"></i></span></button>`).join('');
+  }
+  const rec=recambiosDe(l);
+  h+='<h2>Recambios más usados</h2>'+(rec.length?rec.slice(0,10).map(x=>`<div class="barra"><div class="barra-t"><span>${esc(corto(x.n,50))}</span><b>${veces(x.c)}</b></div><div class="barra-f"><i style="width:${Math.max(3,Math.round(x.c*100/rec[0].c))}%"></i></div></div>`).join(''):'<p class="meta">No hay recambios apuntados. Se escriben al resolver la avería.</p>');
+  return h;
+}
+
 function render(){
   const app=$('#app');
   if(view.name==='home')app.innerHTML=vHome();
   else if(view.name==='machine')app.innerHTML=vMachine();
   else if(view.name==='ver')app.innerHTML=vVer();
-  else if(view.name==='form'){app.innerHTML=vForm();aplicaBorr();ajustaForm();pintaParecidas()}
-  else if(view.name==='nota'){app.innerHTML=vNota();aplicaBorr();ajustaResuelta()}
+  else if(view.name==='form'){app.innerHTML=vForm();aplicaBorr();ajustaForm();pintaParecidas();pintaFotos()}
+  else if(view.name==='nota'){app.innerHTML=vNota();aplicaBorr();ajustaResuelta();pintaFotos()}
+  else if(view.name==='resumen')app.innerHTML=vResumen();
   else if(view.name==='hist')app.innerHTML=vHist();
   else if(view.name==='parte')app.innerHTML=vParte();
   else if(view.name==='pform'){app.innerHTML=vPForm();llenaAverias()}
@@ -766,7 +875,7 @@ async function guardar(){
   const pv=$('#f-parada').value;
   const rec={id:prev?prev.id:uid(),maquina,fecha:d.toISOString(),estado,parada:pv==='si'?true:pv==='no'?false:null,
     sintoma,probado:g('f-prob'),sospecha:g('f-sosp'),pendiente:g('f-pend'),causa:g('f-causa'),solucion,recambios:g('f-rec'),
-    autor:g('f-autor'),foto:fotoTemp||null,notas:prev?(prev.notas||[]):[],actualizado:Date.now()};
+    autor:g('f-autor'),foto:fotosTemp[0]||null,fotos:fotosTemp.slice(1),notas:prev?(prev.notas||[]):[],actualizado:Date.now()};
   lsSet('autor',rec.autor);
   await guardarRec(rec);
   descartaBorr(view);
@@ -781,11 +890,11 @@ async function guardarNota(){
   if(!texto){toast('Cuenta qué has hecho o comprobado');return}
   if(est==='resuelta'&&!g('n-sol')){toast('Pon la solución aplicada');return}
   const prev=estadoDe(r),pv=$('#n-parada').value;
-  const nota={id:uid(),fecha:new Date().toISOString(),autor:g('n-autor'),texto,cambio:est!==prev?est:null};
+  const nota={id:uid(),fecha:new Date().toISOString(),autor:g('n-autor'),texto,cambio:est!==prev?est:null,...(fotosTemp.length?{fotos:fotosTemp}:{})};
   lsSet('autor',nota.autor);
   const nr={...r,estado:est,pendiente:est==='resuelta'?'':g('n-pend'),parada:pv==='si'?true:pv==='no'?false:null,
     notas:[...(r.notas||[]),nota],actualizado:Date.now()};
-  if(est==='resuelta'){nr.solucion=g('n-sol');if(g('n-causa'))nr.causa=g('n-causa')}
+  if(est==='resuelta'){nr.solucion=g('n-sol');if(g('n-causa'))nr.causa=g('n-causa');nr.recambios=g('n-rec')}
   await guardarRec(nr);
   descartaBorr(view);
   nav({name:'ver',id:r.id});
@@ -795,7 +904,7 @@ async function guardarNota(){
 async function borrar(id){
   const r=recs.find(x=>x.id===id);if(!r)return;
   if(!confirm('¿Borrar este registro?'))return;
-  await guardarRec({...r,borrado:true,foto:null,actualizado:Date.now()});
+  await guardarRec({...r,borrado:true,foto:null,fotos:[],notas:(r.notas||[]).map(({fotos,...n})=>n),actualizado:Date.now()});
   toast('Borrado');
   nav({name:'machine',id:r.maquina});
 }
@@ -840,8 +949,11 @@ function fusionar(e,r){
   const mapa=new Map();
   [...(e.notas||[]),...(r.notas||[])].forEach(n=>{if(n&&n.id)mapa.set(n.id,n)});
   const notas=[...mapa.values()].sort((a,b)=>new Date(a.fecha)-new Date(b.fecha));
-  const m={...base,notas};
-  const cambia=base!==e||notas.length!==(e.notas||[]).length;
+  const m={...base,notas},otro=base===e?r:e;
+  // Las versiones 7 y anteriores pierden 'fotos' al editar: si falta, se conservan las del otro lado
+  const rescata=!base.borrado&&!base.fotos&&(otro.fotos||[]).length>0;
+  if(rescata)m.fotos=otro.fotos;
+  const cambia=base!==e||rescata||notas.length!==(e.notas||[]).length;
   return {m,cambia};
 }
 
@@ -898,7 +1010,11 @@ document.addEventListener('click',async e=>{
   else if(a==='guardarnota')guardarNota();
   else if(a==='borrar')borrar(id);
   else if(a==='export')exportar(el.dataset.modo);
-  else if(a==='quitarfoto'){fotoTemp=null;$('#prev').innerHTML='';ensuciaBorr()}
+  else if(a==='quitarfoto'){fotosTemp=fotosTemp.filter((_,i)=>i!==+el.dataset.i);pintaFotos();ensuciaBorr()}
+  else if(a==='verfoto'){const v=$('#visor');v.querySelector('img').src=el.querySelector('img').src;if(v.showModal)v.showModal()}
+  else if(a==='cierrafoto')$('#visor').close();
+  else if(a==='resumen')nav({name:'resumen',id:el.dataset.m||''});
+  else if(a==='rrango'){resRango=el.dataset.r;render()}
   else if(a==='seg'){
     const g=el.closest('.seg'),i=g.querySelector('input');
     i.value=g.dataset.vaciable&&i.value===el.dataset.v?'':el.dataset.v;   // pulsar otra vez = sin indicar
@@ -907,7 +1023,7 @@ document.addEventListener('click',async e=>{
   else if(a==='borrador'){const b=leeBorr(el.dataset.k);if(b)nav(b.v)}
   else if(a==='descartar'){
     if(!confirm('¿Descartar lo que tenías a medias?'))return;
-    descartaBorr(view);fotoTemp=fotoIni(view);render();toast('Borrador descartado');
+    descartaBorr(view);fotosTemp=fotosIni(view);render();toast('Borrador descartado');
   }
 });
 
@@ -923,14 +1039,7 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='p-maq'){avSel='';llenaAverias()}
   if(e.target.id==='p-av')avSel=e.target.value;
   if(e.target.id==='pimp'&&e.target.files[0]){await restaurarCopia(e.target.files[0]);e.target.value=''}
-  if(e.target.id==='f-foto'&&e.target.files[0]){
-    const v=view;
-    try{
-      const f=await comprimir(e.target.files[0]);if(view!==v)return;   // ya se ha ido a otra pantalla
-      fotoTemp=f;ensuciaBorr();
-      $('#prev').innerHTML=`<img src="${fotoTemp}" alt=""><div class="fila"><button class="btn peligro" data-act="quitarfoto">Quitar foto</button></div>`;
-    }catch(err){toast('No se pudo cargar la foto')}
-  }
+  if((e.target.id==='f-cam'||e.target.id==='f-gal')&&e.target.files.length){const fs=[...e.target.files];e.target.value='';await anadeFotos(fs)}
   if(e.target.id==='imp'&&e.target.files[0]){
     await importar(e.target.files[0]);e.target.value='';
   }
