@@ -102,6 +102,12 @@ input[type=search]{margin-bottom:4px}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 28px);max-width:612px;min-height:60px;background:var(--azul);color:var(--azul-t);border:0;border-radius:16px;font-weight:800;font-size:18px;box-shadow:0 6px 20px rgba(0,0,0,.28)}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--txt);color:var(--fondo);padding:12px 18px;border-radius:24px;font-size:16px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:calc(100% - 28px);text-align:center}
 #toast.on{opacity:1}
+.pista{display:block;width:100%;min-height:60px;text-align:left;background:var(--amb-bg);color:var(--txt);border:1.5px solid var(--borde);border-left:8px solid var(--amb);border-radius:12px;padding:11px 14px;margin-bottom:10px;line-height:1.3}
+.pista.pa{background:var(--mal-bg);border-left-color:var(--mal)}.pista.info{background:var(--azul-bg);border-left-color:var(--azul)}
+.pista small{display:block;font-size:14px;font-weight:700;color:var(--gris)}
+.pista b{font-size:17px}.pista span{display:block;font-size:15px;margin-top:2px}
+.sem-notas{margin:-4px 0 14px 14px;padding-left:12px;border-left:3px solid var(--borde);font-size:15px}
+.sem-notas div{margin-bottom:6px;word-break:break-word}.sem-notas small{color:var(--gris)}
 .puerta{display:flex;align-items:center;gap:16px;width:100%;min-height:118px;text-align:left;background:var(--sup);color:var(--txt);border:1.5px solid var(--borde);border-left:8px solid var(--azul);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:var(--sombra)}
 .puerta.ab{border-left-color:var(--amb)}.puerta.pa{border-left-color:var(--mal)}
 .puerta svg{flex:none;width:58px;height:58px;padding:12px;border-radius:14px;background:var(--azul-bg);color:var(--azul)}
@@ -747,6 +753,7 @@ function vHome(){
   <h1>Averías</h1>
   <div class="resumen">${ab.length?`<span class="chip ab"><i></i>${ab.length} abierta${ab.length>1?'s':''}</span>`:'<span class="chip"><i></i>Sin averías abiertas</span>'}${pa?`<span class="chip pa"><i></i>${pa} con la máquina parada</span>`:''}</div>
   ${marcha()}
+  ${semanaCard('')}
   <input id="buscar" type="search" placeholder="Buscar avería, máquina, solución…" value="${esc(q)}" data-search="home">
   <div id="lista">${homeLista()}</div>
   <section class="datos">
@@ -781,6 +788,7 @@ function vMachine(){
   return `<div class="top"><button class="back" data-act="home">← Máquinas</button></div>
   <h1>${esc(m?m.n:view.id)}</h1>
   ${marcha()}
+  ${semanaCard(view.id)}
   <button class="primario" data-act="nuevo" data-m="${esc(view.id)}">＋ Registrar avería</button>
   <button class="btn ancho" data-act="pstart" data-m="${esc(view.id)}" data-av="">⏱ Empezar mi parte en esta máquina</button>
   <button class="btn ancho" data-act="resumen" data-m="${esc(view.id)}">📊 Resumen de esta máquina</button>
@@ -927,6 +935,60 @@ function repetidas(l){
   });
   return gs.filter(g=>g.l.length>1).sort((a,b)=>b.l.length-a.l.length);
 }
+/* ---------- Qué ha pasado en la semana ----------
+   Para quien solo viene el fin de semana: últimos 7 días (hoy incluido), con flechas para ir hacia atrás. */
+let semOff=0;
+function limitesSemana(off){
+  const h=new Date();h.setHours(0,0,0,0);
+  const fin=new Date(h);fin.setDate(fin.getDate()+1-7*off);
+  const ini=new Date(fin);ini.setDate(ini.getDate()-7);return [ini,fin];
+}
+const entre=(iso,[a,b])=>{const d=new Date(iso);return d>=a&&d<b};
+const movidas=(l,lim)=>l.filter(r=>entre(r.fecha,lim)||(r.notas||[]).some(n=>entre(n.fecha,lim)));   // registradas o con notas esos días
+const cuentaSem=(l)=>{const ab=l.filter(r=>estadoDe(r)!=='resuelta').length;return `${l.length} avería${l.length===1?'':'s'}${ab?`, ${ab} sin resolver`:''}`};
+function semanaCard(id){
+  const l=movidas(vivos().filter(r=>!id||r.maquina===id),limitesSemana(0));
+  return `<button class="parte-card" data-act="semana" data-m="${esc(id)}"><span><b>🗓 Qué ha pasado esta semana</b><small>${l.length?cuentaSem(l):'Sin averías en los últimos 7 días'}</small></span><span class="parte-t">Ver</span></button>`;
+}
+/* Pistas para el preventivo. Salen solo de lo apuntado: lo que sigue abierto, lo que se repite y lo que se ha cambiado. */
+function pistas(todas,l,lim){
+  const h=[];
+  const pista=(cl,act,attr,tit,txt,sub)=>h.push(`<button class="pista ${cl}" data-act="${act}" ${attr}><small>${tit}</small><b>${esc(corto(txt,80))}</b>${sub.filter(Boolean).map(x=>`<span>${esc(corto(x,140))}</span>`).join('')}</button>`);
+  if(!semOff)todas.filter(r=>estadoDe(r)!=='resuelta').sort((a,b)=>(b.parada===true)-(a.parada===true)||ordenRecientes(a,b)).forEach(r=>
+    pista(r.parada===true?'pa':'','ver',`data-id="${esc(r.id)}"`,r.parada===true?'Sin resolver, máquina parada':'Sin resolver',r.sintoma,[r.pendiente&&'Falta: '+r.pendiente,r.sospecha&&'Sospecha: '+r.sospecha]));
+  const ano=new Date(lim[1]);ano.setFullYear(ano.getFullYear()-1);
+  const hist=todas.filter(r=>entre(r.fecha,[ano,lim[1]]));
+  repetidas(hist).filter(g=>g.l.some(r=>l.includes(r))).forEach(g=>{
+    const cs=[...new Map(g.l.filter(r=>r.causa).map(r=>[norm(r.causa).trim(),r.causa])).values()].slice(0,3);
+    pista('','resumen',`data-m="${esc(view.id)}"`,`Se repite: ${g.l.length} veces en 12 meses`,g.l[0].sintoma,[cs.length&&'Causas: '+cs.join(' / ')]);
+  });
+  const ano12=new Map(recambiosDe(hist).map(x=>[x.k,x.c]));
+  recambiosDe(l).forEach(x=>{const c=ano12.get(x.k)||x.c;pista('info','recambio',`data-k="${esc(x.k)}"`,'Recambio usado',x.n,[c>1&&`En ${c} averías de esta máquina en 12 meses`])});
+  return h.join('');
+}
+function vSemana(){
+  const id=view.id,lim=limitesSemana(semOff),todas=vivos().filter(r=>!id||r.maquina===id),l=movidas(todas,lim).sort(ordenRecientes);
+  const ult=new Date(lim[1]);ult.setDate(ult.getDate()-1);
+  const dia=d=>d.toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+  let h=`<div class="top"><button class="back" data-act="${id?'maq':'home'}" data-id="${esc(id)}">← ${id?esc(nomMaq(id)):'Averías'}</button></div>
+  <h1>${id?'La semana en '+esc(nomMaq(id)):'Qué ha pasado esta semana'}</h1>
+  <div class="nav-fecha"><button class="btn" data-act="semnav" data-d="1" aria-label="7 días antes">‹</button><button class="fecha" style="text-transform:none" data-act="semhoy">${semOff?'':'<span style="display:block;font-size:13px;font-weight:400;color:var(--gris)">Últimos 7 días</span>'}${dia(lim[0])} – ${dia(ult)}</button><button class="btn" data-act="semnav" data-d="-1" aria-label="7 días después"${semOff?'':' disabled style="opacity:.35"'}>›</button></div>`;
+  if(!id){
+    const ms=MAQUINAS.map(m=>{const x=l.filter(r=>r.maquina===m.id),v=semOff?[]:todas.filter(r=>r.maquina===m.id&&estadoDe(r)!=='resuelta'&&!x.includes(r));
+      return {m,x,v,pa:[...x,...v].some(r=>estadoDe(r)!=='resuelta'&&r.parada===true),ab:[...x,...v].some(r=>estadoDe(r)!=='resuelta')}}).filter(o=>o.x.length||o.v.length).sort((a,b)=>b.pa-a.pa||b.ab-a.ab||b.x.length-a.x.length);
+    if(!ms.length)return h+'<p class="vacio">Sin averías apuntadas estos días.</p>';
+    return h+'<p class="meta" style="margin:0 0 12px">Toca una máquina para ver qué pasó y qué revisar.</p>'+ms.map(o=>`<button class="rec${o.pa?' stop':o.ab?' open':''}" data-act="semana" data-m="${esc(o.m.id)}"><div class="sint">${esc(o.m.n)}</div><div class="meta">${[o.x.length?cuentaSem(o.x):'',o.v.length?`${o.v.length} abierta${o.v.length===1?'':'s'} de antes`:'',o.pa?'máquina parada':''].filter(Boolean).join(' · ')}</div>${o.x.slice(0,3).map(r=>`<div class="sol" style="color:var(--txt)">• ${esc(corto(r.sintoma,60))}</div>`).join('')}${o.x.length>3?`<div class="meta">y ${o.x.length-3} más</div>`:''}</button>`).join('');
+  }
+  const p=pistas(todas,l,lim);
+  if(p)h+='<h2>Qué conviene revisar</h2>'+p;
+  h+=`<h2>Averías de estos días (${l.length})</h2>`;
+  if(!l.length)return h+'<p class="vacio">Sin averías apuntadas estos días.</p>';
+  return h+l.map(r=>{
+    const ns=notasDe(r).filter(n=>entre(n.fecha,lim));
+    return cardRec(r,false,true)+(ns.length?`<div class="sem-notas">${ns.map(n=>`<div><small>${new Date(n.fecha).toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})}${n.autor?' · '+esc(n.autor):''}</small><br>${esc(corto(n.texto,200))}</div>`).join('')}</div>`:'');
+  }).join('');
+}
+
 function vResumen(){
   const id=view.id,todas=vivos().filter(r=>!id||r.maquina===id),l=delRango(todas);
   const ab=todas.filter(r=>estadoDe(r)!=='resuelta'),pa=ab.filter(r=>r.parada===true).length;
@@ -957,6 +1019,7 @@ function render(){
   else if(view.name==='ver')app.innerHTML=vVer();
   else if(view.name==='form'){app.innerHTML=vForm();aplicaBorr();ajustaForm();pintaParecidas();pintaFotos();pintaRec()}
   else if(view.name==='nota'){app.innerHTML=vNota();aplicaBorr();ajustaResuelta();pintaFotos();pintaRec()}
+  else if(view.name==='semana')app.innerHTML=vSemana();
   else if(view.name==='recambio')app.innerHTML=vRecambio();
   else if(view.name==='resumen')app.innerHTML=vResumen();
   else if(view.name==='hist')app.innerHTML=vHist();
@@ -1126,6 +1189,9 @@ document.addEventListener('click',async e=>{
   else if(a==='verfoto'){const v=$('#visor');v.querySelector('img').src=el.querySelector('img').src;if(v.showModal)v.showModal()}
   else if(a==='cierrafoto')$('#visor').close();
   else if(a==='resumen')nav({name:'resumen',id:el.dataset.m||''});
+  else if(a==='semana'){if(view.name!=='semana')semOff=0;nav({name:'semana',id:el.dataset.m||''})}
+  else if(a==='semnav'){semOff=Math.max(0,semOff+ +el.dataset.d);render()}
+  else if(a==='semhoy'){semOff=0;render()}
   else if(a==='recmas'){cierraRec();ensuciaBorr()}
   else if(a==='recsug'){ponRec(el.dataset.n);ensuciaBorr()}
   else if(a==='recquita'){const v=recValor(),l=separaRec(v.value);l.splice(+el.dataset.i,1);v.value=l.join(', ');pintaRec();ensuciaBorr()}
