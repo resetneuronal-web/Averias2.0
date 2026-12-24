@@ -108,6 +108,20 @@ input[type=search]{margin-bottom:4px}
 .pista b{font-size:17px}.pista span{display:block;font-size:15px;margin-top:2px}
 .sem-notas{margin:-4px 0 14px 14px;padding-left:12px;border-left:3px solid var(--borde);font-size:15px}
 .sem-notas div{margin-bottom:6px;word-break:break-word}.sem-notas small{color:var(--gris)}
+:root{--menu:calc(68px + env(safe-area-inset-bottom))}
+#menu{position:fixed;left:0;right:0;bottom:0;height:var(--menu);padding-bottom:env(safe-area-inset-bottom);background:var(--sup);border-top:1.5px solid var(--borde);display:flex;justify-content:center;z-index:5}
+#menu button{flex:1;max-width:128px;min-width:0;padding:6px 0 4px;border:0;background:none;color:var(--gris);font-size:13px;font-weight:700;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#menu svg{width:27px;height:27px;padding:0}
+#menu span{display:block;padding:3px 14px 1px;border-radius:99px;line-height:0}
+#menu [aria-current]{color:var(--azul)}
+#menu [aria-current] span{background:var(--azul-bg)}
+#menu:focus-visible,#menu button:focus-visible{outline-offset:-3px}
+.con-menu main{padding-bottom:calc(var(--menu) + 96px)}
+.con-menu .fab{bottom:calc(var(--menu) + 10px)}
+.con-menu #toast{bottom:calc(var(--menu) + 84px)}
+html:has(.con-menu){scroll-padding-bottom:160px}
+.a-inicio{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;border:1.5px solid var(--borde);border-radius:12px;background:var(--sup);color:var(--azul);font-weight:700}
+.a-inicio svg{width:22px;height:22px}
 .puerta{display:flex;align-items:center;gap:16px;width:100%;min-height:118px;text-align:left;background:var(--sup);color:var(--txt);border:1.5px solid var(--borde);border-left:8px solid var(--azul);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:var(--sombra)}
 .puerta.ab{border-left-color:var(--amb)}.puerta.pa{border-left-color:var(--mal)}
 .puerta svg{flex:none;width:58px;height:58px;padding:12px;border-radius:14px;background:var(--azul-bg);color:var(--azul)}
@@ -194,6 +208,7 @@ input[type=search]{margin-bottom:4px}
 </head>
 <body>
 <main id="app"></main>
+<nav id="menu" aria-label="Ir a"></nav>
 <div id="toast"></div>
 <dialog id="visor" aria-label="Foto"><img alt="Foto de la avería"><button data-act="cierrafoto">Cerrar</button></dialog>
 <script>
@@ -736,14 +751,31 @@ function homeLista(){
 
 const LOGO='<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="3.5 3.5"/><circle cx="14" cy="14" r="7.2" fill="#fff"/><circle cx="14" cy="14" r="3" fill="#0b5fa5"/></svg>';
 const ICONO=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+/* Menú fijo de abajo. En los formularios se quita para dejar sitio a «Guardar» y arriba sale un botón de Inicio. */
+const ICO={
+  inicio:'<path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h13V9.8M10 20v-5.5h4V20"/>',
+  averias:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.8-.5-.5-2.8z"/>',
+  semana:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  parte:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  resumen:'<path d="M5 20v-7M12 20V4M19 20v-11"/>'
+};
+const MENU=[['inicio','Inicio','inicio',['inicio']],['home','Averías','averias',['home','machine','ver','hist']],['semana','Semana','semana',['semana']],['parte','Mi parte','parte',['parte']],['resumen','Resumen','resumen',['resumen','recambio']]];
+const FORMULARIOS=['form','nota','pform'];
+function pintaMenu(){
+  const f=FORMULARIOS.includes(view.name),m=$('#menu');
+  document.body.classList.toggle('con-menu',!f);m.hidden=f;m.style.display=f?'none':'';
+  m.innerHTML=f?'':MENU.map(([a,n,i,vs])=>`<button data-act="${a}" data-m=""${vs.includes(view.name)?' aria-current="page"':''}><span>${ICONO(ICO[i])}</span>${n}</button>`).join('');
+  // form y nota guardan borrador al salir; el del parte no, así que ahí solo está «Cancelar»
+  if(f&&view.name!=='pform'){const t=$('.top');if(t)t.insertAdjacentHTML('beforeend',`<button class="a-inicio" data-act="inicio">${ICONO(ICO.inicio)}Inicio</button>`)}
+}
 function vInicio(){
   const ab=abiertas(),pa=ab.filter(r=>r.parada===true).length,hoy=parteDe(hoyStr(),'dia');
   return `${db?'':'<div class="aviso">⚠ Este navegador no permite guardar datos. Ábrelo con Safari o Chrome.</div>'}
   <div class="marca"><span class="logo">${LOGO}</span><h1>Mantenimiento</h1></div>
   ${marcha()}${borradoresHome()}
-  <button class="puerta${pa?' pa':ab.length?' ab':''}" data-act="home">${ICONO('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.8-.5-.5-2.8z"/>')}<span><b>Averías</b>${ab.length?`<span class="${pa?'pa':'ab'}">${ab.length} abierta${ab.length>1?'s':''}${pa?`, ${pa} con la máquina parada`:''}</span>`:'<span>Sin averías abiertas</span>'}</span></button>
-  <button class="puerta" data-act="parte">${ICONO('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>')}<span><b>Mi parte diario</b><span>Hoy: ${fmtDur(totalParte(hoy))} · solo en este móvil</span></span></button>
-  <button class="puerta baja" data-act="resumen" data-m="">${ICONO('<path d="M5 20v-7M12 20V4M19 20v-11"/>')}<span><b>Resumen por máquina</b><span>Lo que más falla y recambios</span></span></button>
+  <button class="puerta${pa?' pa':ab.length?' ab':''}" data-act="home">${ICONO(ICO.averias)}<span><b>Averías</b>${ab.length?`<span class="${pa?'pa':'ab'}">${ab.length} abierta${ab.length>1?'s':''}${pa?`, ${pa} con la máquina parada`:''}</span>`:'<span>Sin averías abiertas</span>'}</span></button>
+  <button class="puerta" data-act="parte">${ICONO(ICO.parte)}<span><b>Mi parte diario</b><span>Hoy: ${fmtDur(totalParte(hoy))} · solo en este móvil</span></span></button>
+  <button class="puerta baja" data-act="resumen" data-m="">${ICONO(ICO.resumen)}<span><b>Resumen por máquina</b><span>Lo que más falla y recambios</span></span></button>
   <button class="fab" data-act="nuevo" data-m="">＋ Nueva avería</button>`;
 }
 function vHome(){
@@ -1025,6 +1057,7 @@ function render(){
   else if(view.name==='hist')app.innerHTML=vHist();
   else if(view.name==='parte')app.innerHTML=vParte();
   else if(view.name==='pform'){app.innerHTML=vPForm();llenaAverias()}
+  pintaMenu();
 }
 function ajustaResuelta(){const s=$('#n-est'),b=$('#n-res');if(s&&b)b.style.display=s.value==='resuelta'?'block':'none'}
 
