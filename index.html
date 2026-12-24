@@ -31,7 +31,7 @@
  --aviso-bg:#3a2e0c;--sombra:none
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{color-scheme:light dark}
+html{color-scheme:light dark;scroll-padding-bottom:96px}
 body{margin:0;font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--txt);padding-bottom:env(safe-area-inset-bottom);font-variant-numeric:tabular-nums}
 main{max-width:640px;margin:0 auto;padding:14px 14px 120px}
 h1{font-size:27px;font-weight:800;letter-spacing:-.015em;margin:6px 0 10px;line-height:1.15}
@@ -41,8 +41,8 @@ button,.btn{font:inherit;cursor:pointer}
 input,select,textarea{font:inherit;width:100%;min-height:52px;padding:13px 14px;border:1.5px solid var(--borde);border-radius:12px;background:var(--sup);color:var(--txt)}
 textarea{min-height:96px;resize:vertical}
 input[type=search]{margin-bottom:4px}
-label.l{display:block;font-weight:700;margin:18px 0 6px}
-label.l small{font-weight:400;color:var(--gris)}
+.l{display:block;font-weight:700;margin:18px 0 6px}
+.l small{font-weight:400;color:var(--gris)}
 .top{display:flex;align-items:center;gap:8px;margin-bottom:2px}
 .back{border:0;background:none;color:var(--azul);font-size:17px;padding:12px 0;min-height:48px;font-weight:700}
 .marca{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
@@ -54,15 +54,15 @@ label.l small{font-weight:400;color:var(--gris)}
 .chip.ab i{background:var(--amb)}.chip.pa i{background:var(--mal)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .cat{margin-top:12px}
-.cat-cab{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;text-align:left;background:var(--sup);color:var(--txt);border:1.5px solid var(--borde);border-left:8px solid var(--ok);border-radius:12px;padding:10px 14px;box-shadow:var(--sombra)}
+.cat-cab{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;text-align:left;background:var(--sup);color:var(--txt);border:1.5px solid var(--borde);border-left:8px solid var(--borde);border-radius:12px;padding:10px 14px;box-shadow:var(--sombra)}
 .cat.ab>.cat-cab{border-left-color:var(--amb)}.cat.pa>.cat-cab{border-left-color:var(--mal)}
 .cat-nom{flex:1;font-weight:800;font-size:18px;line-height:1.2}
 .cat-n{font-size:14px;color:var(--gris);white-space:nowrap}
 .cat-n.ab{color:var(--amb-t);font-weight:700}.cat-n.pa{color:var(--mal);font-weight:700}
-.chev{font-size:20px;color:var(--gris);transition:transform .15s}
+.chev{font-style:normal;font-size:20px;color:var(--gris);transition:transform .15s}
 .chev.on{transform:rotate(180deg)}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
-.maq{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;text-align:left;background:var(--sup);color:var(--txt);border:1.5px solid var(--borde);border-left:8px solid var(--ok);border-radius:12px;padding:13px 12px 13px 14px;min-height:78px;box-shadow:var(--sombra)}
+.maq{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;text-align:left;background:var(--sup);color:var(--txt);border:1.5px solid var(--borde);border-left:8px solid var(--borde);border-radius:12px;padding:13px 12px 13px 14px;min-height:78px;box-shadow:var(--sombra)}
 .maq.ab{border-left-color:var(--amb)}.maq.pa{border-left-color:var(--mal)}
 .maq b{font-size:17px;line-height:1.2}
 .maq span{font-size:14px;color:var(--gris)}
@@ -133,6 +133,27 @@ label.l small{font-weight:400;color:var(--gris)}
 .rec.parte .sint{padding-right:96px}
 .rec.parte .dur{position:absolute;right:14px;top:12px;font-weight:800;color:var(--azul)}
 .ancho{width:100%;margin:0 0 14px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;min-width:0;min-height:58px;padding:6px 4px;border:2px solid var(--borde);background:var(--sup);color:var(--txt);border-radius:12px;font-weight:700;line-height:1.2}
+.seg small{display:block;font-weight:400;font-size:13px;color:var(--gris)}
+.seg button[aria-pressed=true]{background:var(--azul-bg);border-color:var(--azul);color:var(--azul)}
+.seg button.mal[aria-pressed=true]{background:var(--mal-bg);border-color:var(--mal);color:var(--mal)}
+.seg button.ok[aria-pressed=true]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.seg button[aria-pressed=true] small{color:inherit}
+.mas{margin-top:22px;border-top:1.5px solid var(--borde)}
+.mas summary{display:flex;align-items:center;min-height:58px;font-weight:700;color:var(--azul);cursor:pointer;list-style:none}
+.mas summary::-webkit-details-marker{display:none}
+.mas summary span{flex:1}
+.mas summary small{display:block;font-weight:400;color:var(--gris)}
+.mas[open] .chev{transform:rotate(180deg)}
+.mas .l:first-child{margin-top:4px}
+.parecidas{margin-top:12px}
+.parecidas h2{font-size:16px;margin:0 0 8px}
+.parecidas .rec{border-color:var(--azul)}
+.rec .cau{font-size:15px;color:var(--gris);margin-top:4px}
+.recup{display:flex;align-items:center;gap:12px;background:var(--azul-bg);border:1.5px solid var(--azul);border-radius:12px;padding:8px 10px 8px 14px;margin:0 0 12px}
+.recup span{flex:1}
+.recup .btn{min-height:48px;padding:8px 14px}
 </style>
 </head>
 <body>
@@ -383,10 +404,29 @@ setInterval(()=>{const c=$('#crono'),r=enMarcha();if(c&&r)c.textContent=fmtDur(d
 let tt;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
 
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();   // sin tildes ni mayúsculas
+
+/* Averías parecidas: misma máquina (o cualquier Mondini, si es una Mondini) con palabras del síntoma en común */
+const VACIAS=new Set('que con los las una uno unos unas por para del tras sin hace hacer cuando muy esta este estan bien mal falla fallo averia maquina pero como desde hasta'.split(' '));
+const palabras=s=>[...new Set(norm(s).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!VACIAS.has(w)).map(w=>w.slice(0,5)))];   // 5 letras: «arranca» ≈ «arranque»
+function parecidas(maquina,sintoma){
+  const ps=palabras(sintoma),m=maqMap[maquina];if(!ps.length||!m)return [];
+  const familia=m.id.startsWith('mondini');
+  return vivos().filter(r=>r.maquina===maquina||(familia&&String(r.maquina).startsWith('mondini'))).map(r=>{
+    const suyas=palabras(r.sintoma);
+    return {r,p:ps.filter(w=>suyas.includes(w)).length/ps.length,misma:r.maquina===maquina?1:0};
+  }).filter(x=>x.p>=.5).sort((a,b)=>b.p-a.p||b.misma-a.misma||ordenRecientes(a.r,b.r)).slice(0,3).map(x=>x.r);
+}
+function pintaParecidas(){
+  const c=$('#parecidas');if(!c)return;
+  const l=parecidas($('#f-maq').value,$('#f-sint').value);
+  c.innerHTML=l.length?'<h2>Esto ya pasó</h2>'+l.map(r=>cardRec(r,true,true)).join(''):'';
+}
+
 function buscar(list,texto){
-  const terms=texto.toLowerCase().split(/\s+/).filter(Boolean);
+  const terms=norm(texto).split(/\s+/).filter(Boolean);
   return list.filter(r=>{
-    const h=(nomMaq(r.maquina)+' '+r.sintoma+' '+r.causa+' '+r.solucion+' '+r.probado+' '+r.sospecha+' '+r.pendiente+' '+r.recambios+' '+r.autor+' '+notasDe(r).map(n=>n.texto+' '+n.autor).join(' ')).toLowerCase();
+    const h=norm([nomMaq(r.maquina),r.sintoma,r.causa,r.solucion,r.probado,r.sospecha,r.pendiente,r.recambios,r.autor,...notasDe(r).flatMap(n=>[n.texto,n.autor])].map(x=>x||'').join(' '));
     return terms.every(t=>h.includes(t));
   }).sort(ordenRecientes);
 }
@@ -404,15 +444,72 @@ function comprimir(file){return new Promise((res,rej)=>{
   img.src=url;
 })}
 
+/* ---------- Borradores ----------
+   Lo escrito a medias en una avería o una nota se guarda solo en este móvil (localStorage).
+   Solo se guardan los campos cambiados, para no pisar lo que llegue de un compañero. */
+let formIni=null,borrSucio=false,borrT;
+const BORR='borrador:';
+const claveBorr=v=>v.name==='form'||v.name==='nota'?BORR+v.name+':'+(v.id||'nueva:'+(v.maquina||'')):'';
+const leeBorr=k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}};
+const quitaBorr=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const camposForm=()=>Object.fromEntries([...document.querySelectorAll('#app input[id]:not([type=file]),#app textarea[id],#app select[id]')].map(e=>[e.id,e.value]));
+const fotoIni=v=>{const r=v.id?recs.find(x=>x.id===v.id):null;return r&&r.foto||null};
+function ensuciaBorr(){borrSucio=true;clearTimeout(borrT);borrT=setTimeout(guardaBorr,400)}
+function guardaBorr(){   // devuelve true si queda un borrador nuevo guardado
+  clearTimeout(borrT);
+  const k=claveBorr(view);if(!borrSucio||!k||!formIni)return false;
+  borrSucio=false;
+  const ahora=camposForm(),campos={};
+  for(const i in ahora)if(ahora[i]!==formIni[i])campos[i]=ahora[i];
+  const b={v:{name:view.name,id:view.id,maquina:view.maquina},campos,ts:Date.now()};
+  if(view.name==='form'&&(fotoTemp||null)!==fotoIni(view))b.foto=fotoTemp||null;
+  const cuenta=Object.keys(campos).some(i=>view.id?!/-autor$/.test(i):$('#'+i).tagName==='TEXTAREA'||i==='f-rec');
+  if(!cuenta&&!('foto' in b)){quitaBorr(k);return false}
+  try{localStorage.setItem(k,JSON.stringify(b));return true}catch(e){}
+  try{delete b.foto;localStorage.setItem(k,JSON.stringify(b));return true}catch(e){return false}   // sin sitio para la foto
+}
+const hayBorr=v=>{const k=claveBorr(v);return !!(k&&lsGet(k))};
+function descartaBorr(v){borrSucio=false;clearTimeout(borrT);quitaBorr(claveBorr(v))}
+function aplicaBorr(){
+  formIni=camposForm();borrSucio=false;
+  const b=leeBorr(claveBorr(view));if(!b)return;
+  for(const i in b.campos){const e=$('#'+i);if(e)e.value=b.campos[i]}
+  document.querySelectorAll('.seg').forEach(pintaSeg);
+  const mas=$('.mas');if(mas&&[...mas.querySelectorAll('[id]')].some(e=>b.campos[e.id]))mas.open=true;
+  $('.top').insertAdjacentHTML('afterend','<div class="recup"><span>Hemos recuperado lo que tenías a medias.</span><button class="btn" data-act="descartar">Descartar</button></div>');
+}
+function listaBorr(){
+  let ks=[];try{ks=Object.keys(localStorage).filter(k=>k.startsWith(BORR))}catch(e){}
+  return ks.map(k=>({k,b:leeBorr(k)})).filter(x=>x.b&&x.b.v&&(!x.b.v.id||vivos().some(r=>r.id===x.b.v.id))).sort((a,b)=>b.b.ts-a.b.ts);
+}
+function borradoresHome(){
+  return listaBorr().map(({k,b})=>{
+    const r=b.v.id?recs.find(x=>x.id===b.v.id):null,c=b.campos;
+    const maq=c['f-maq']||(r?r.maquina:b.v.maquina),txt=c['n-texto']||c['f-sint']||(r&&r.sintoma)||'Sin síntoma todavía';
+    return `<button class="parte-card" data-act="borrador" data-k="${esc(k)}"><span><b>${b.v.name==='nota'?'Nota a medias':r?'Edición a medias':'Avería a medias'}</b><small>${maq?esc(nomMaq(maq))+' · ':''}${esc(corto(txt,60))}</small></span><span class="parte-t">Seguir</span></button>`;
+  }).join('');
+}
+
+/* Botones grandes en lugar de desplegable. El valor va en un campo oculto con el id de siempre. */
+function seg(id,titulo,ops,val,vaciable){
+  return `<div class="seg" role="group" aria-label="${titulo}"${vaciable?' data-vaciable="1"':''}><input type="hidden" id="${id}" value="${val}">${ops.map(([v,n,sub,cl])=>`<button type="button" class="${cl||''}" data-act="seg" data-v="${v}" aria-pressed="${v===val}">${n}${sub?`<small>${sub}</small>`:''}</button>`).join('')}</div>`;
+}
+function pintaSeg(g){const v=g.querySelector('input').value;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+const segEstado=(id,val)=>seg(id,'Estado de la avería',[['curso','En curso','a medias'],['abierta','Abierta','sin empezar'],['resuelta','Resuelta','','ok']],val);
+const segParada=(id,val)=>seg(id,'Estado de la máquina',[['si','Parada','','mal'],['no','Funcionando','','ok']],val,true);
+
 /* ---------- Navegación ---------- */
 function nav(v,push=true){
+  if(guardaBorr()||hayBorr(view))toast('Guardado como borrador');
   if(v.name!==view.name||v.id!==view.id)q='';
   view=v;
-  if(v.name==='form'){const r=v.id?recs.find(x=>x.id===v.id):null;fotoTemp=r?r.foto:null}
+  if(v.name==='form'){const r=v.id?recs.find(x=>x.id===v.id):null;fotoTemp=r?r.foto:null;const b=leeBorr(claveBorr(v));if(b&&'foto' in b)fotoTemp=b.foto}
   if(v.name==='pform'){const pe=v.id?parte.find(x=>x.id===v.id):null;avSel=pe?(pe.averiaId||''):(v.av||'')}
   if(push){try{history.pushState(v,'')}catch(e){}}
   render();window.scrollTo(0,0);
 }
+window.addEventListener('pagehide',guardaBorr);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)guardaBorr()});
 window.addEventListener('popstate',e=>{nav(e.state||{name:'home'},false)});
 
 /* ---------- Vistas ---------- */
@@ -426,7 +523,7 @@ function badges(r){
   return h;
 }
 
-function cardRec(r,showMaq){
+function cardRec(r,showMaq,conCausa){
   const abierta=estadoDe(r)!=='resuelta';
   const ns=notasDe(r),ln=ns[ns.length-1];
   const cuando=abierta?ultimaAct(r):r.fecha;
@@ -439,7 +536,7 @@ function cardRec(r,showMaq){
   return `<button class="rec${abierta?(r.parada===true?' stop':' open'):''}" data-act="ver" data-id="${r.id}">
     <div class="meta">${showMaq?'<b>'+esc(nomMaq(r.maquina))+'</b> · ':''}${fmt(cuando)}${quien?' · '+esc(quien):''}</div>
     <div class="sint">${esc(r.sintoma)}</div>
-    <div>${badges(r)}</div>${pie}
+    <div>${badges(r)}</div>${conCausa&&r.causa?`<div class="cau">Causa: ${esc(corto(r.causa))}</div>`:''}${pie}
     ${r.foto?'<span class="cam">📷</span>':''}</button>`;
 }
 
@@ -476,7 +573,7 @@ function vHome(){
   return `${db?'':'<div class="aviso">⚠ Este navegador no permite guardar datos. Ábrelo con Safari o Chrome.</div>'}
   <div class="marca"><span class="logo">${LOGO}</span><h1>Historial de averías</h1></div>
   <div class="resumen">${ab.length?`<span class="chip ab"><i></i>${ab.length} abierta${ab.length>1?'s':''}</span>`:'<span class="chip"><i></i>Sin averías abiertas</span>'}${pa?`<span class="chip pa"><i></i>${pa} con la máquina parada</span>`:''}</div>
-  ${marcha()}${parteCard()}
+  ${marcha()}${borradoresHome()}${parteCard()}
   <input id="buscar" type="search" placeholder="Buscar avería, máquina, solución…" value="${esc(q)}" data-search="home">
   <div id="lista">${homeLista()}</div>
   <section class="datos">
@@ -546,7 +643,7 @@ function vNota(){
   if(!r||r.borrado)return '<p class="vacio">Registro no encontrado.</p><button class="btn" data-act="home">Volver</button>';
   const e=estadoDe(r),def=e==='resuelta'?'curso':e;
   const pv=r.parada===true?'si':r.parada===false?'no':'';
-  return `<div class="top"><button class="back" data-act="ver" data-id="${r.id}">← Cancelar</button></div>
+  return `<div class="top"><button class="back" data-act="ver" data-id="${r.id}">← Volver</button></div>
   <h1>${esc(r.sintoma)}</h1>
   <div class="meta">${esc(nomMaq(r.maquina))}</div>
   ${campo('Falta por probar (según la última nota)',r.pendiente,true)}
@@ -554,10 +651,10 @@ function vNota(){
   <textarea id="n-texto"></textarea>
   <label class="l" for="n-pend">Falta por probar <small>(para quien la retome)</small></label>
   <textarea id="n-pend">${esc(r.pendiente||'')}</textarea>
-  <label class="l" for="n-parada">Estado de la máquina</label>
-  <select id="n-parada"><option value=""${pv===''?' selected':''}>Sin indicar</option><option value="si"${pv==='si'?' selected':''}>Parada</option><option value="no"${pv==='no'?' selected':''}>Funcionando</option></select>
-  <label class="l" for="n-est">Estado de la avería</label>
-  <select id="n-est"><option value="curso"${def==='curso'?' selected':''}>En curso (la dejo a medias)</option><option value="abierta"${def==='abierta'?' selected':''}>Abierta (sin empezar)</option><option value="resuelta">Resuelta</option></select>
+  <div class="l">Estado de la máquina</div>
+  ${segParada('n-parada',pv)}
+  <div class="l">Estado de la avería</div>
+  ${segEstado('n-est',def)}
   <div id="n-res" style="display:none">
     <label class="l" for="n-sol">Solución aplicada</label>
     <textarea id="n-sol">${esc(r.solucion||'')}</textarea>
@@ -567,7 +664,7 @@ function vNota(){
   <label class="l" for="n-autor">Tu nombre</label>
   <input id="n-autor" value="${esc(lsGet('autor'))}" list="autores" autocomplete="off">
   <datalist id="autores">${autoresLista().map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
-  <button class="primario" data-act="guardarnota" data-id="${r.id}" style="margin-top:22px">Guardar nota</button>`;
+  <button class="fab" data-act="guardarnota" data-id="${r.id}">Guardar nota</button>`;
 }
 
 function autoresLista(){
@@ -585,37 +682,45 @@ function vForm(){
   const est=r?estadoDe(r):'curso';
   const pv=r&&r.parada===true?'si':r&&r.parada===false?'no':'';
   const gs=[...new Set(MAQUINAS.map(x=>x.g))];
-  return `<div class="top"><button class="back" data-act="cancelar">← Cancelar</button></div>
+  const cajaAutor=`<label class="l" for="f-autor">Tu nombre</label>
+  <input id="f-autor" value="${esc(autor)}" list="autores" autocomplete="off">
+  <datalist id="autores">${autoresLista().map(a=>`<option value="${esc(a)}">`).join('')}</datalist>`;
+  return `<div class="top"><button class="back" data-act="cancelar">← Volver</button></div>
   <h1>${r?'Editar avería':'Nueva avería'}</h1>
   <label class="l" for="f-maq">Máquina</label>
   <select id="f-maq"><option value="">Elige máquina…</option>${gs.map(g=>`<optgroup label="${esc(g)}">${MAQUINAS.filter(x=>x.g===g).map(x=>`<option value="${x.id}"${x.id===m?' selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select>
   <label class="l" for="f-sint">Síntoma <small>(qué hacía o qué no hacía)</small></label>
   <textarea id="f-sint">${esc(r?r.sintoma:'')}</textarea>
-  <label class="l" for="f-est">Estado de la avería</label>
-  <select id="f-est"><option value="curso"${est==='curso'?' selected':''}>En curso (la dejo a medias)</option><option value="abierta"${est==='abierta'?' selected':''}>Abierta (sin empezar)</option><option value="resuelta"${est==='resuelta'?' selected':''}>Resuelta</option></select>
-  <label class="l" for="f-parada">Estado de la máquina</label>
-  <select id="f-parada"><option value=""${pv===''?' selected':''}>Sin indicar</option><option value="si"${pv==='si'?' selected':''}>Parada</option><option value="no"${pv==='no'?' selected':''}>Funcionando</option></select>
-  <label class="l" for="f-prob">Se ha probado <small>(opcional)</small></label>
-  <textarea id="f-prob">${esc(r?r.probado:'')}</textarea>
-  <label class="l" for="f-sosp">Sospechas <small>(opcional)</small></label>
-  <textarea id="f-sosp">${esc(r?r.sospecha||'':'')}</textarea>
-  <label class="l" for="f-pend">Falta por probar <small>(opcional)</small></label>
-  <textarea id="f-pend">${esc(r?r.pendiente||'':'')}</textarea>
-  <label class="l" for="f-causa">Causa encontrada <small>(opcional)</small></label>
-  <textarea id="f-causa">${esc(r?r.causa:'')}</textarea>
-  <label class="l" for="f-sol">Solución aplicada <small>(obligatoria si está resuelta)</small></label>
-  <textarea id="f-sol">${esc(r?r.solucion:'')}</textarea>
-  <label class="l" for="f-rec">Recambios usados <small>(opcional)</small></label>
-  <input id="f-rec" value="${esc(r?r.recambios:'')}">
-  <label class="l" for="f-foto">Foto <small>(opcional)</small></label>
-  <input id="f-foto" type="file" accept="image/*">
+  <div id="parecidas" class="parecidas" aria-live="polite"></div>
+  <div class="l">Estado de la avería</div>
+  ${segEstado('f-est',est)}
+  <div id="f-res" style="display:none">
+    <label class="l" for="f-sol">Solución aplicada</label>
+    <textarea id="f-sol">${esc(r?r.solucion:'')}</textarea>
+  </div>
+  <div class="l">Estado de la máquina</div>
+  ${segParada('f-parada',pv)}
+  <div class="l">Foto <small>(opcional)</small></div>
+  <label class="btn ancho" style="margin:0">📷 Hacer o elegir foto<input id="f-foto" type="file" accept="image/*" hidden></label>
   <div id="prev">${fotoTemp?`<img src="${fotoTemp}" alt=""><div class="fila"><button class="btn peligro" data-act="quitarfoto">Quitar foto</button></div>`:''}</div>
-  <label class="l" for="f-autor">Tu nombre</label>
-  <input id="f-autor" value="${esc(autor)}" list="autores" autocomplete="off">
-  <datalist id="autores">${autoresLista().map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
-  <label class="l" for="f-fecha">Fecha y hora</label>
-  <input id="f-fecha" type="datetime-local" value="${localInput(f)}">
-  <button class="primario" data-act="guardar" style="margin-top:22px">Guardar</button>`;
+  ${autor?'':cajaAutor}
+  <details class="mas"${r?' open':''}><summary><span>Más detalles<small>Pruebas, sospechas, causa, recambios, fecha</small></span><i class="chev" aria-hidden="true">▾</i></summary>
+  <div id="mas-in">
+    <div id="caja-causa"><label class="l" for="f-causa">Causa encontrada <small>(opcional)</small></label>
+    <textarea id="f-causa">${esc(r?r.causa:'')}</textarea></div>
+    <label class="l" for="f-prob">Se ha probado</label>
+    <textarea id="f-prob">${esc(r?r.probado:'')}</textarea>
+    <label class="l" for="f-sosp">Sospechas</label>
+    <textarea id="f-sosp">${esc(r?r.sospecha||'':'')}</textarea>
+    <label class="l" for="f-pend">Falta por probar</label>
+    <textarea id="f-pend">${esc(r?r.pendiente||'':'')}</textarea>
+    <label class="l" for="f-rec">Recambios usados</label>
+    <input id="f-rec" value="${esc(r?r.recambios:'')}">
+    ${autor?cajaAutor:''}
+    <label class="l" for="f-fecha">Fecha y hora</label>
+    <input id="f-fecha" type="datetime-local" value="${localInput(f)}">
+  </div></details>
+  <button class="fab" data-act="guardar">Guardar avería</button>`;
 }
 
 function vHist(){
@@ -636,13 +741,19 @@ function render(){
   if(view.name==='home')app.innerHTML=vHome();
   else if(view.name==='machine')app.innerHTML=vMachine();
   else if(view.name==='ver')app.innerHTML=vVer();
-  else if(view.name==='form')app.innerHTML=vForm();
-  else if(view.name==='nota'){app.innerHTML=vNota();ajustaResuelta()}
+  else if(view.name==='form'){app.innerHTML=vForm();aplicaBorr();ajustaForm();pintaParecidas()}
+  else if(view.name==='nota'){app.innerHTML=vNota();aplicaBorr();ajustaResuelta()}
   else if(view.name==='hist')app.innerHTML=vHist();
   else if(view.name==='parte')app.innerHTML=vParte();
   else if(view.name==='pform'){app.innerHTML=vPForm();llenaAverias()}
 }
 function ajustaResuelta(){const s=$('#n-est'),b=$('#n-res');if(s&&b)b.style.display=s.value==='resuelta'?'block':'none'}
+
+function ajustaForm(){   // la solución solo se pide si está resuelta, y la causa sube a su lado
+  const s=$('#f-est'),b=$('#f-res'),c=$('#caja-causa');if(!s||!b||!c)return;
+  const res=s.value==='resuelta';b.style.display=res?'block':'none';
+  if(res)b.append(c);else $('#mas-in').prepend(c);
+}
 
 /* ---------- Acciones ---------- */
 async function guardar(){
@@ -658,8 +769,9 @@ async function guardar(){
     autor:g('f-autor'),foto:fotoTemp||null,notas:prev?(prev.notas||[]):[],actualizado:Date.now()};
   lsSet('autor',rec.autor);
   await guardarRec(rec);
-  toast('Guardado');
+  descartaBorr(view);
   nav({name:'ver',id:rec.id});
+  toast('Guardado');
 }
 
 async function guardarNota(){
@@ -675,8 +787,9 @@ async function guardarNota(){
     notas:[...(r.notas||[]),nota],actualizado:Date.now()};
   if(est==='resuelta'){nr.solucion=g('n-sol');if(g('n-causa'))nr.causa=g('n-causa')}
   await guardarRec(nr);
-  toast('Nota guardada');
+  descartaBorr(view);
   nav({name:'ver',id:r.id});
+  toast('Nota guardada');
 }
 
 async function borrar(id){
@@ -785,23 +898,36 @@ document.addEventListener('click',async e=>{
   else if(a==='guardarnota')guardarNota();
   else if(a==='borrar')borrar(id);
   else if(a==='export')exportar(el.dataset.modo);
-  else if(a==='quitarfoto'){fotoTemp=null;$('#prev').innerHTML=''}
+  else if(a==='quitarfoto'){fotoTemp=null;$('#prev').innerHTML='';ensuciaBorr()}
+  else if(a==='seg'){
+    const g=el.closest('.seg'),i=g.querySelector('input');
+    i.value=g.dataset.vaciable&&i.value===el.dataset.v?'':el.dataset.v;   // pulsar otra vez = sin indicar
+    pintaSeg(g);ajustaResuelta();ajustaForm();ensuciaBorr();
+  }
+  else if(a==='borrador'){const b=leeBorr(el.dataset.k);if(b)nav(b.v)}
+  else if(a==='descartar'){
+    if(!confirm('¿Descartar lo que tenías a medias?'))return;
+    descartaBorr(view);fotoTemp=fotoIni(view);render();toast('Borrador descartado');
+  }
 });
 
 document.addEventListener('input',e=>{
+  if(claveBorr(view))ensuciaBorr();
+  if(e.target.id==='f-sint'||e.target.id==='f-maq')pintaParecidas();
   const s=e.target.dataset&&e.target.dataset.search;if(!s)return;
   q=e.target.value;
   $('#lista').innerHTML=s==='home'?homeLista():maqLista();
 });
 
 document.addEventListener('change',async e=>{
-  if(e.target.id==='n-est')ajustaResuelta();
   if(e.target.id==='p-maq'){avSel='';llenaAverias()}
   if(e.target.id==='p-av')avSel=e.target.value;
   if(e.target.id==='pimp'&&e.target.files[0]){await restaurarCopia(e.target.files[0]);e.target.value=''}
   if(e.target.id==='f-foto'&&e.target.files[0]){
+    const v=view;
     try{
-      fotoTemp=await comprimir(e.target.files[0]);
+      const f=await comprimir(e.target.files[0]);if(view!==v)return;   // ya se ha ido a otra pantalla
+      fotoTemp=f;ensuciaBorr();
       $('#prev').innerHTML=`<img src="${fotoTemp}" alt=""><div class="fila"><button class="btn peligro" data-act="quitarfoto">Quitar foto</button></div>`;
     }catch(err){toast('No se pudo cargar la foto')}
   }
