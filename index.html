@@ -102,6 +102,17 @@ input[type=search]{margin-bottom:4px}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 28px);max-width:612px;min-height:60px;background:var(--azul);color:var(--azul-t);border:0;border-radius:16px;font-weight:800;font-size:18px;box-shadow:0 6px 20px rgba(0,0,0,.28)}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--txt);color:var(--fondo);padding:12px 18px;border-radius:24px;font-size:16px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:calc(100% - 28px);text-align:center}
 #toast.on{opacity:1}
+.puerta{display:flex;align-items:center;gap:16px;width:100%;min-height:118px;text-align:left;background:var(--sup);color:var(--txt);border:1.5px solid var(--borde);border-left:8px solid var(--azul);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:var(--sombra)}
+.puerta.ab{border-left-color:var(--amb)}.puerta.pa{border-left-color:var(--mal)}
+.puerta svg{flex:none;width:58px;height:58px;padding:12px;border-radius:14px;background:var(--azul-bg);color:var(--azul)}
+.puerta b{display:block;font-size:23px;font-weight:800;line-height:1.2}
+.puerta span span{display:block;margin-top:3px;font-size:16px;color:var(--gris)}
+.puerta span .ab{color:var(--amb-t);font-weight:700}.puerta span .pa{color:var(--mal);font-weight:700}
+.puerta.baja{min-height:84px}.puerta.baja b{font-size:19px}
+.pieza{display:inline-flex;align-items:center;gap:10px;min-height:52px;max-width:100%;padding:8px 14px;margin:0 8px 8px 0;border-radius:12px;font-weight:700;text-align:left;border:2px solid var(--azul);background:var(--azul-bg);color:var(--azul)}
+.pieza.sug{background:var(--sup);border-style:dashed}
+.rec-add{display:flex;gap:8px}.rec-add input{flex:1;min-width:0}.rec-add .btn{flex:none}
+.rec-sug{margin-top:10px}.rec-sug .meta{margin-bottom:6px}
 .fotos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .fotos>*{position:relative;padding:0;border:0;background:none;border-radius:12px;min-width:0}
 .fotos img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1.5px solid var(--borde)}
@@ -203,7 +214,7 @@ const fmtLargo=iso=>new Date(iso).toLocaleString('es-ES',{day:'numeric',month:'l
 const corto=(s,n=90)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s};
 const nomMaq=id=>maqMap[id]?maqMap[id].n:id;
 
-let db=null,recs=[],logs=[],view={name:'home'},q='',fotosTemp=[];
+let db=null,recs=[],logs=[],view={name:'inicio'},q='',fotosTemp=[];
 const catAbiertas=new Set();
 
 /* ---------- Estado de las averías ---------- */
@@ -289,10 +300,6 @@ function marcha(){
   const av=r.averiaId?recs.find(x=>x.id===r.averiaId):null;
   return `<div class="marcha"><div class="marcha-t"><b>⏱ En marcha: ${esc(nomParte(r.maquina))}</b><span>${av?esc(corto(av.sintoma,40))+' · ':''}desde las ${hhmm(r.inicio)} · <span id="crono">${fmtDur(durMin(r))}</span></span></div><button class="btn" data-act="pfin">Terminar</button></div>`;
 }
-function parteCard(){
-  const hoy=parteDe(hoyStr(),'dia');
-  return `<button class="parte-card" data-act="parte"><span><b>Mi parte diario</b><small>Solo en este móvil, no se envía a nadie</small></span><span class="parte-t">${hoy.length?fmtDur(totalParte(hoy)):'Hoy: 0 min'}</span></button>`;
-}
 async function cerrarParte(r){
   const f={...r,fin:new Date().toISOString()};
   if(durMin(f)<1){await borrarParte(r.id);return 'descartado'}
@@ -325,7 +332,7 @@ function vParte(){
   const resumen=orden.length?'<h2>Por máquina</h2>'+orden.map(([k,m])=>`<div class="barra"><div class="barra-t"><span>${esc(nomParte(k))}</span><b>${fmtDur(m)}</b></div><div class="barra-f"><i style="width:${Math.max(3,Math.round(m*100/max))}%"></i></div></div>`).join(''):'';
   const dias=new Map();l.forEach(e=>{const k=dstr(new Date(e.inicio));if(!dias.has(k))dias.set(k,[]);dias.get(k).push(e)});
   const lista=[...dias.entries()].map(([k,es])=>(parteRango==='dia'?'<h2>Registros</h2>':`<h2>${esc(new Date(k+'T00:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))}<span class="h2-t">${fmtDur(totalParte(es))}</span></h2>`)+es.map(cardParte).join('')).join('');
-  return `<div class="top"><button class="back" data-act="home">← Inicio</button></div>
+  return `<div class="top"><button class="back" data-act="inicio">← Inicio</button></div>
   <h1>Mi parte diario</h1>
   <p class="privado">🔒 Solo en este móvil. No se incluye cuando envías averías a tus compañeros.</p>
   ${marcha()}
@@ -446,9 +453,112 @@ function pintaParecidas(){
 function buscar(list,texto){
   const terms=norm(texto).split(/\s+/).filter(Boolean);
   return list.filter(r=>{
-    const h=norm([nomMaq(r.maquina),r.sintoma,r.causa,r.solucion,r.probado,r.sospecha,r.pendiente,r.recambios,r.autor,...notasDe(r).flatMap(n=>[n.texto,n.autor])].map(x=>x||'').join(' '));
+    const h=norm([nomMaq(r.maquina),r.sintoma,r.causa,r.solucion,r.probado,r.sospecha,r.pendiente,r.recambios,...separaRec(r.recambios).map(t=>nombreRec(t.replace(CANTIDAD,''))),r.autor,...notasDe(r).flatMap(n=>[n.texto,n.autor])].map(x=>x||'').join(' '));
     return terms.every(t=>h.includes(t));
   }).sort(ordenRecientes);
+}
+
+/* ---------- Recambios ----------
+   En cada avería se guarda texto separado por comas. Para que dos nombres de la misma pieza cuenten juntos:
+   - la clave ignora tildes, plurales, orden y «de/del/la»;
+   - 'recAlias' guarda las uniones hechas a mano: clave -> {n: nombre escrito, a: nombre bueno ('' = separado), ts}.
+   Las uniones viajan en las exportaciones y gana la más reciente. Las averías no se tocan. */
+let recAlias={};
+try{recAlias=JSON.parse(lsGet('recambios-alias'))||{}}catch(e){}
+const guardaAlias=()=>lsSet('recambios-alias',JSON.stringify(recAlias));
+const CANTIDAD=/^(\d{1,2})\s*(?:x|uds?\.?|unidades)?\s+(?:de\s+)?/i;
+const separaRec=t=>String(t||'').split(/,(?!\d)|[;\n]|\s\+\s|\s+y\s+/).map(x=>x.trim().replace(/\.$/,'').trim()).filter(x=>/[a-z0-9]/i.test(norm(x))&&!/^(no|nada|ninguno|ninguna)$/.test(norm(x)));
+const claveRec=n=>norm(n).split(/[^a-z0-9.,/-]+/).filter(w=>w&&!/^(de|del|la|el|los|las|para)$/.test(w)).map(w=>w.replace(/s$/,'').replace(/e$/,'')).sort().join(' ');
+const mayus=n=>n[0].toUpperCase()+n.slice(1);
+function nombreRec(n){   // sigue las uniones; si dos móviles unieron al revés, todos eligen el mismo nombre
+  const ks=[],ns=[];let k=claveRec(n);
+  while(recAlias[k]&&recAlias[k].a){
+    const i=ks.indexOf(k);
+    if(i>=0){const ciclo=ks.slice(i),m=ciclo.slice().sort()[0];return ns[i+ciclo.indexOf(m)]}
+    ks.push(k);ns.push(n);n=recAlias[k].a;k=claveRec(n);
+  }
+  return n;
+}
+/* Recuento por pieza: cuenta averías, no unidades */
+function recambiosDe(l){
+  const m=new Map();
+  l.forEach(r=>{
+    const vistos=new Set();
+    separaRec(r.recambios).forEach(t=>{
+      const n=nombreRec(t.replace(CANTIDAD,'')),k=claveRec(n);
+      if(!k||vistos.has(k))return;vistos.add(k);
+      const x=m.get(k)||{k,c:0,l:[],formas:new Map()};x.c++;x.l.push(r);x.formas.set(n,(x.formas.get(n)||0)+1);m.set(k,x);
+    });
+  });
+  return [...m.values()].map(x=>({...x,n:mayus([...x.formas].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'es'))[0][0])})).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'es'));
+}
+const otrosNombres=k=>Object.keys(recAlias).filter(j=>j!==k&&recAlias[j].a&&claveRec(nombreRec(recAlias[j].n))===k);
+function sugerencias(texto,maquina,puestas){
+  const familia=String(maquina).startsWith('mondini'),t=norm(texto).trim(),ps=palabras(texto);
+  const suya=r=>r.maquina===maquina||(familia&&String(r.maquina).startsWith('mondini'));
+  return recambiosDe(vivos()).filter(x=>!puestas.has(x.k)).map(x=>{
+    const nombres=[x.n,...otrosNombres(x.k).map(j=>recAlias[j].n)],cerca=x.l.filter(suya).length;
+    let p=0;
+    if(!t)p=cerca?1:0;
+    else if(nombres.some(n=>norm(n).split(/\s+/).some(w=>w.startsWith(t))||norm(n).startsWith(t)))p=2;
+    else if(ps.length)p=Math.max(...nombres.map(n=>{const q=palabras(n);return ps.filter(w=>q.some(z=>z.startsWith(w)||w.startsWith(z))).length/ps.length}));
+    return {...x,p,cerca};
+  }).filter(x=>x.p>=.5).sort((a,b)=>b.p-a.p||b.cerca-a.cerca||b.c-a.c).slice(0,5);
+}
+/* Campo de recambios: piezas elegidas + sugerencias. El valor va en un campo oculto con el id de siempre. */
+const cajaRec=(id,val,maq)=>`<div class="l">Recambios usados <small>(opcional)</small></div>
+  <div id="rec-caja" data-maq="${esc(maq)}"><input type="hidden" id="${id}" value="${esc(val||'')}">
+  <div id="rec-puestas"></div>
+  <div class="rec-add"><input id="rec-txt" aria-label="Nombre del recambio" placeholder="Ej.: junta de silicona" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" data-act="recmas">Añadir</button></div>
+  <div id="rec-sug" class="rec-sug" aria-live="polite"></div></div>`;
+const recValor=()=>$('#rec-caja input[type=hidden]');
+function pintaRec(){
+  const c=$('#rec-caja');if(!c)return;
+  const l=separaRec(recValor().value),txt=$('#rec-txt').value,maq=$('#f-maq')?$('#f-maq').value:c.dataset.maq;
+  $('#rec-puestas').innerHTML=l.map((x,i)=>`<button type="button" class="pieza" data-act="recquita" data-i="${i}" aria-label="Quitar ${esc(x)}">${esc(mayus(x))} <span aria-hidden="true">✕</span></button>`).join('');
+  const sg=sugerencias(txt,maq,new Set(l.map(x=>claveRec(nombreRec(x.replace(CANTIDAD,''))))));
+  $('#rec-sug').innerHTML=sg.length?`<div class="meta">${txt.trim()?'¿Es uno de estos?':'Usados en esta máquina:'}</div>`+sg.map(x=>`<button type="button" class="pieza sug" data-act="recsug" data-n="${esc(x.n)}">＋ ${esc(corto(x.n,50))}</button>`).join(''):'';
+}
+function ponRec(texto){
+  const v=recValor(),l=separaRec(v.value),cat=recambiosDe(vivos());
+  separaRec(texto).forEach(t=>{
+    const q=t.match(CANTIDAD),n=nombreRec(t.replace(CANTIDAD,'')),k=claveRec(n);if(!k)return;
+    if(l.some(x=>claveRec(nombreRec(x.replace(CANTIDAD,'')))===k))return;
+    const ya=cat.find(x=>x.k===k);
+    l.push((q?q[1]+' ':'')+(ya?ya.n:mayus(n)));   // si ya se usó, con el mismo nombre que la otra vez
+  });
+  v.value=l.join(', ');$('#rec-txt').value='';pintaRec();
+}
+const cierraRec=()=>{const t=$('#rec-txt');if(t&&t.value.trim())ponRec(t.value)};   // lo escrito sin pulsar «Añadir» también cuenta
+
+function vRecambio(){
+  const cat=recambiosDe(vivos()),x=cat.find(y=>y.k===view.id);
+  if(!x)return '<p class="vacio">Recambio no encontrado.</p><button class="btn" data-act="resumen" data-m="">Volver</button>';
+  const ps=palabras(x.n),sim=y=>palabras(y.n).filter(w=>ps.includes(w)).length;
+  const otros=cat.filter(y=>y.k!==x.k).map(y=>({...y,s:sim(y)})).sort((a,b)=>b.s-a.s||a.n.localeCompare(b.n,'es')),al=otrosNombres(x.k);
+  return `<div class="top"><button class="back" data-act="resumen" data-m="">← Resumen</button></div>
+  <h1>${esc(x.n)}</h1>
+  <p class="meta">Usado en ${x.c} avería${x.c===1?'':'s'}</p>
+  ${al.length?`<h2>También lo llamáis</h2>${al.map(j=>`<button class="pieza" data-act="recsepara" data-k="${esc(j)}">${esc(recAlias[j].n)} <small>Separar</small></button>`).join('')}`:''}
+  ${otros.length?`<details class="rep" style="margin-top:14px"><summary><span>Juntar con otro nombre<small>Si es la misma pieza escrita de otra forma</small></span><i class="chev" aria-hidden="true">▾</i></summary><div>${otros.map(y=>`<button class="pieza sug" data-act="recjunta" data-k="${esc(y.k)}">${esc(corto(y.n,50))}</button>`).join('')}</div></details>`:''}
+  <h2>Averías en las que se usó</h2>${x.l.slice().sort(ordenRecientes).map(r=>cardRec(r,true)).join('')}`;
+}
+function juntaRec(k){   // el otro nombre pasa a llamarse como la pieza que está abierta
+  const cat=recambiosDe(vivos()),x=cat.find(y=>y.k===view.id),y=cat.find(z=>z.k===k);if(!x||!y)return;
+  if(!confirm(`¿«${y.n}» y «${x.n}» son la misma pieza? Se juntarán con el nombre «${x.n}».`))return;
+  const ts=Date.now();
+  if(recAlias[x.k])recAlias[x.k]={...recAlias[x.k],a:'',ts};
+  recAlias[y.k]={n:y.n,a:x.n,ts};
+  guardaAlias();toast('Juntados');render();
+}
+function importaAlias(o){
+  let n=0;if(!o||typeof o!=='object'||Array.isArray(o))return 0;
+  for(const v of Object.values(o)){
+    if(!v||typeof v.n!=='string'||typeof v.a!=='string'||typeof v.ts!=='number'||v.n.length>120||v.a.length>120)continue;
+    const k=claveRec(v.n);if(!k||(recAlias[k]&&recAlias[k].ts>=v.ts))continue;
+    recAlias[k]={n:v.n,a:v.a,ts:v.ts};n++;
+  }
+  if(n)guardaAlias();return n;
 }
 
 /* ---------- Fotos ----------
@@ -513,7 +623,7 @@ function guardaBorr(){   // devuelve true si queda un borrador nuevo guardado
   for(const i in ahora)if(ahora[i]!==formIni[i])campos[i]=ahora[i];
   const b={v:{name:view.name,id:view.id,maquina:view.maquina},campos,ts:Date.now()};
   if(fotosTemp.join()!==fotosIni(view).join())b.fotos=fotosTemp;
-  const cuenta=Object.keys(campos).some(i=>view.id?!/-autor$/.test(i):$('#'+i).tagName==='TEXTAREA'||i==='f-rec');
+  const cuenta=Object.keys(campos).some(i=>view.id?!/-autor$/.test(i):$('#'+i).tagName==='TEXTAREA'||i==='f-rec'||i==='rec-txt');
   if(!cuenta&&!b.fotos){quitaBorr(k);return false}
   try{localStorage.setItem(k,JSON.stringify(b));return true}catch(e){}
   try{delete b.fotos;localStorage.setItem(k,JSON.stringify(b));return true}catch(e){return false}   // sin sitio para las fotos
@@ -561,7 +671,7 @@ function nav(v,push=true){
 }
 window.addEventListener('pagehide',guardaBorr);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)guardaBorr()});
-window.addEventListener('popstate',e=>{nav(e.state||{name:'home'},false)});
+window.addEventListener('popstate',e=>{nav(e.state||{name:'inicio'},false)});
 
 /* ---------- Vistas ---------- */
 function badges(r){
@@ -619,15 +729,26 @@ function homeLista(){
 }
 
 const LOGO='<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="3.5 3.5"/><circle cx="14" cy="14" r="7.2" fill="#fff"/><circle cx="14" cy="14" r="3" fill="#0b5fa5"/></svg>';
+const ICONO=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+function vInicio(){
+  const ab=abiertas(),pa=ab.filter(r=>r.parada===true).length,hoy=parteDe(hoyStr(),'dia');
+  return `${db?'':'<div class="aviso">⚠ Este navegador no permite guardar datos. Ábrelo con Safari o Chrome.</div>'}
+  <div class="marca"><span class="logo">${LOGO}</span><h1>Mantenimiento</h1></div>
+  ${marcha()}${borradoresHome()}
+  <button class="puerta${pa?' pa':ab.length?' ab':''}" data-act="home">${ICONO('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.8-.5-.5-2.8z"/>')}<span><b>Averías</b>${ab.length?`<span class="${pa?'pa':'ab'}">${ab.length} abierta${ab.length>1?'s':''}${pa?`, ${pa} con la máquina parada`:''}</span>`:'<span>Sin averías abiertas</span>'}</span></button>
+  <button class="puerta" data-act="parte">${ICONO('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>')}<span><b>Mi parte diario</b><span>Hoy: ${fmtDur(totalParte(hoy))} · solo en este móvil</span></span></button>
+  <button class="puerta baja" data-act="resumen" data-m="">${ICONO('<path d="M5 20v-7M12 20V4M19 20v-11"/>')}<span><b>Resumen por máquina</b><span>Lo que más falla y recambios</span></span></button>
+  <button class="fab" data-act="nuevo" data-m="">＋ Nueva avería</button>`;
+}
 function vHome(){
   const ult=ultimoEnvio(),ab=abiertas(),pa=ab.filter(r=>r.parada===true).length;
   return `${db?'':'<div class="aviso">⚠ Este navegador no permite guardar datos. Ábrelo con Safari o Chrome.</div>'}
-  <div class="marca"><span class="logo">${LOGO}</span><h1>Historial de averías</h1></div>
+  <div class="top"><button class="back" data-act="inicio">← Inicio</button></div>
+  <h1>Averías</h1>
   <div class="resumen">${ab.length?`<span class="chip ab"><i></i>${ab.length} abierta${ab.length>1?'s':''}</span>`:'<span class="chip"><i></i>Sin averías abiertas</span>'}${pa?`<span class="chip pa"><i></i>${pa} con la máquina parada</span>`:''}</div>
-  ${marcha()}${borradoresHome()}${parteCard()}
+  ${marcha()}
   <input id="buscar" type="search" placeholder="Buscar avería, máquina, solución…" value="${esc(q)}" data-search="home">
   <div id="lista">${homeLista()}</div>
-  <button class="btn ancho" style="margin-top:14px" data-act="resumen" data-m="">📊 Resumen por máquina</button>
   <section class="datos">
     <h2>Compartir con compañeros</h2>
     <p>${ult?'Último envío: '+fmtLargo(new Date(ult).toISOString()):'Todavía no has enviado nada.'}</p>
@@ -714,8 +835,7 @@ function vNota(){
     <textarea id="n-sol">${esc(r.solucion||'')}</textarea>
     <label class="l" for="n-causa">Causa encontrada <small>(opcional)</small></label>
     <textarea id="n-causa">${esc(r.causa||'')}</textarea>
-    <label class="l" for="n-rec">Recambios usados <small>(opcional, separados por comas)</small></label>
-    <input id="n-rec" value="${esc(r.recambios||'')}">
+    ${cajaRec('n-rec',r.recambios,r.maquina)}
   </div>
   <label class="l" for="n-autor">Tu nombre</label>
   <input id="n-autor" value="${esc(lsGet('autor'))}" list="autores" autocomplete="off">
@@ -768,8 +888,7 @@ function vForm(){
     <textarea id="f-sosp">${esc(r?r.sospecha||'':'')}</textarea>
     <label class="l" for="f-pend">Falta por probar</label>
     <textarea id="f-pend">${esc(r?r.pendiente||'':'')}</textarea>
-    <label class="l" for="f-rec">Recambios usados <small>(separados por comas)</small></label>
-    <input id="f-rec" value="${esc(r?r.recambios:'')}">
+    ${cajaRec('f-rec',r?r.recambios:'',m)}
     ${autor?cajaAutor:''}
     <label class="l" for="f-fecha">Fecha y hora</label>
     <input id="f-fecha" type="datetime-local" value="${localInput(f)}">
@@ -785,7 +904,7 @@ function vHist(){
     return `<div class="log rx"><div class="meta"><b>⬇ Recibido${l.de?' de '+esc(l.de):''}</b> · ${fmtLargo(l.fecha)}</div>
       <div>${l.nuevos} nueva${l.nuevos===1?'':'s'}, ${l.actualizados} actualizada${l.actualizados===1?'':'s'}${l.fechaOrigen?' · enviado el '+fmtLargo(l.fechaOrigen):''}${l.archivo?' · '+esc(l.archivo):''}</div></div>`;
   }).join('');
-  return `<div class="top"><button class="back" data-act="home">← Inicio</button></div>
+  return `<div class="top"><button class="back" data-act="home">← Averías</button></div>
   <h1>Historial de intercambios</h1>
   ${items||'<p class="vacio">Todavía no hay envíos ni importaciones.</p>'}`;
 }
@@ -808,25 +927,11 @@ function repetidas(l){
   });
   return gs.filter(g=>g.l.length>1).sort((a,b)=>b.l.length-a.l.length);
 }
-/* El campo es texto libre: separa por comas o «y», quita la cantidad y junta singular y plural. Cuenta averías, no unidades. */
-function recambiosDe(l){
-  const m=new Map();
-  l.forEach(r=>{
-    const vistos=new Set();
-    String(r.recambios||'').split(/,(?!\d)|[;\n]|\s\+\s|\s+y\s+/).forEach(t=>{
-      const n=t.trim().replace(/^\d{1,2}\s*(?:x|uds?\.?|unidades)?\s+(?:de\s+)?/i,'').replace(/\.$/,'').trim();
-      const k=norm(n).split(/\s+/).map(w=>w.replace(/s$/,'').replace(/e$/,'')).join(' ');
-      if(!/[a-z0-9]/.test(k)||/^(no|nada|ninguno|ninguna)$/.test(norm(n))||vistos.has(k))return;
-      vistos.add(k);const x=m.get(k)||{n:n[0].toUpperCase()+n.slice(1),c:0};x.c++;m.set(k,x);
-    });
-  });
-  return [...m.values()].sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'es'));
-}
 function vResumen(){
   const id=view.id,todas=vivos().filter(r=>!id||r.maquina===id),l=delRango(todas);
   const ab=todas.filter(r=>estadoDe(r)!=='resuelta'),pa=ab.filter(r=>r.parada===true).length;
   const tabs=[['mes','30 días'],['ano','12 meses'],['todo','Todo']].map(([k,n])=>`<button class="tab${resRango===k?' on':''}" data-act="rrango" data-r="${k}" aria-pressed="${resRango===k}">${n}</button>`).join('');
-  let h=`<div class="top"><button class="back" data-act="${id?'maq':'home'}" data-id="${esc(id)}">← ${id?esc(nomMaq(id)):'Inicio'}</button></div>
+  let h=`<div class="top"><button class="back" data-act="${id?'maq':'inicio'}" data-id="${esc(id)}">← ${id?esc(nomMaq(id)):'Inicio'}</button></div>
   <h1>${id?'Resumen: '+esc(nomMaq(id)):'Resumen por máquina'}</h1>
   <div class="tabs">${tabs}</div>
   <div class="cifras"><div><b>${l.length}</b>avería${l.length===1?'':'s'}</div><div><b>${ab.length}</b>abierta${ab.length===1?'':'s'} ahora</div><div><b>${pa}</b>parada${pa===1?'':'s'} ahora</div></div>`;
@@ -840,17 +945,19 @@ function vResumen(){
     h+='<h2>Máquinas con más averías</h2>'+o.map(([k,n])=>`<button class="barra toca" data-act="resumen" data-m="${esc(k)}"><span class="barra-t"><span>${esc(nomMaq(k))}</span><b>${n}</b></span><span class="barra-f" style="display:block"><i style="width:${Math.max(3,Math.round(n*100/o[0][1]))}%"></i></span></button>`).join('');
   }
   const rec=recambiosDe(l);
-  h+='<h2>Recambios más usados</h2>'+(rec.length?rec.slice(0,10).map(x=>`<div class="barra"><div class="barra-t"><span>${esc(corto(x.n,50))}</span><b>${veces(x.c)}</b></div><div class="barra-f"><i style="width:${Math.max(3,Math.round(x.c*100/rec[0].c))}%"></i></div></div>`).join(''):'<p class="meta">No hay recambios apuntados. Se escriben al resolver la avería.</p>');
+  h+='<h2>Recambios más usados</h2>'+(rec.length?'<p class="meta">Toca uno para ver dónde se usó o juntarlo con otro nombre.</p>'+rec.map(x=>`<button class="barra toca" data-act="recambio" data-k="${esc(x.k)}"><span class="barra-t"><span>${esc(corto(x.n,50))}</span><b>${veces(x.c)}</b></span><span class="barra-f" style="display:block"><i style="width:${Math.max(3,Math.round(x.c*100/rec[0].c))}%"></i></span></button>`).join(''):'<p class="meta">No hay recambios apuntados. Se escriben al resolver la avería.</p>');
   return h;
 }
 
 function render(){
   const app=$('#app');
-  if(view.name==='home')app.innerHTML=vHome();
+  if(view.name==='inicio')app.innerHTML=vInicio();
+  else if(view.name==='home')app.innerHTML=vHome();
   else if(view.name==='machine')app.innerHTML=vMachine();
   else if(view.name==='ver')app.innerHTML=vVer();
-  else if(view.name==='form'){app.innerHTML=vForm();aplicaBorr();ajustaForm();pintaParecidas();pintaFotos()}
-  else if(view.name==='nota'){app.innerHTML=vNota();aplicaBorr();ajustaResuelta();pintaFotos()}
+  else if(view.name==='form'){app.innerHTML=vForm();aplicaBorr();ajustaForm();pintaParecidas();pintaFotos();pintaRec()}
+  else if(view.name==='nota'){app.innerHTML=vNota();aplicaBorr();ajustaResuelta();pintaFotos();pintaRec()}
+  else if(view.name==='recambio')app.innerHTML=vRecambio();
   else if(view.name==='resumen')app.innerHTML=vResumen();
   else if(view.name==='hist')app.innerHTML=vHist();
   else if(view.name==='parte')app.innerHTML=vParte();
@@ -866,6 +973,7 @@ function ajustaForm(){   // la solución solo se pide si está resuelta, y la ca
 
 /* ---------- Acciones ---------- */
 async function guardar(){
+  cierraRec();
   const g=id=>$('#'+id).value.trim();
   const maquina=$('#f-maq').value,sintoma=g('f-sint'),solucion=g('f-sol'),estado=$('#f-est').value;
   if(!maquina||!sintoma){toast('Rellena máquina y síntoma');return}
@@ -885,6 +993,7 @@ async function guardar(){
 
 async function guardarNota(){
   const r=recs.find(x=>x.id===view.id);if(!r)return;
+  cierraRec();
   const g=id=>$('#'+id).value.trim();
   const texto=g('n-texto'),est=$('#n-est').value;
   if(!texto){toast('Cuenta qué has hecho o comprobado');return}
@@ -920,9 +1029,10 @@ async function exportar(modo){
   const autor=pedirNombre();
   const ult=ultimoEnvio();
   const lista=(modo==='nuevos'&&ult)?recs.filter(r=>(r.local||0)>ult):recs.slice();
-  if(!lista.length){toast(modo==='nuevos'?'No hay nada nuevo desde tu último envío':'No hay registros que enviar');return}
+  const hayAlias=Object.values(recAlias).some(x=>x.ts>ult);
+  if(!lista.length&&!hayAlias){toast(modo==='nuevos'?'No hay nada nuevo desde tu último envío':'No hay registros que enviar');return}
   const ahora=new Date();
-  const data=JSON.stringify({version:2,exportado:ahora.toISOString(),exportadoPor:autor,modo,registros:lista});
+  const data=JSON.stringify({version:2,exportado:ahora.toISOString(),exportadoPor:autor,modo,registros:lista,recambiosAlias:recAlias});
   const name=`averias-${ahora.getFullYear()}-${pad(ahora.getMonth()+1)}-${pad(ahora.getDate())}-${pad(ahora.getHours())}${pad(ahora.getMinutes())}.json`;
   let via=null;
   const intentos=[new File([data],name,{type:'application/json'}),new File([data],name.replace('.json','.txt'),{type:'text/plain'})];
@@ -963,6 +1073,7 @@ async function importar(file){
     const lista=Array.isArray(j)?j:j.registros;
     if(!Array.isArray(lista))throw new Error('formato');
     let nuevos=0,act=0;
+    const uni=importaAlias(j.recambiosAlias);
     for(const r of lista){
       if(!r||!r.id||!r.maquina)continue;
       const e=recs.find(x=>x.id===r.id);
@@ -972,7 +1083,7 @@ async function importar(file){
     const ahora=new Date();
     await guardarLog({id:uid(),tipo:'recibido',ts:ahora.getTime(),fecha:ahora.toISOString(),autor:lsGet('autor'),de:j.exportadoPor||'',
       fechaOrigen:j.exportado||'',nuevos,actualizados:act,archivo:file.name});
-    toast(`Importadas: ${nuevos} nuevas, ${act} actualizadas`);
+    toast(`Importadas: ${nuevos} nuevas, ${act} actualizadas${uni?', '+uni+' nombres de recambio':''}`);
     render();
   }catch(e){toast('El archivo no es válido')}
 }
@@ -994,17 +1105,18 @@ document.addEventListener('click',async e=>{
   else if(a==='pguardar')guardarParteForm();
   else if(a==='pborrar'){if(confirm('¿Borrar este registro de tu parte?')){await borrarParte(id);toast('Borrado');nav({name:'parte'})}}
   else if(a==='pcopia')copiaPersonal();
+  else if(a==='inicio')nav({name:'inicio'});
   else if(a==='home')nav({name:'home'});
   else if(a==='maq')nav({name:'machine',id});
   else if(a==='ver')nav({name:'ver',id});
-  else if(a==='nuevo')nav({name:'form',maquina:el.dataset.m});
+  else if(a==='nuevo')nav({name:'form',maquina:el.dataset.m,desde:view.name});
   else if(a==='editar')nav({name:'form',id});
   else if(a==='nota')nav({name:'nota',id});
   else if(a==='hist')nav({name:'hist'});
   else if(a==='cancelar'){
     if(view.id)nav({name:'ver',id:view.id});
     else if(view.maquina)nav({name:'machine',id:view.maquina});
-    else nav({name:'home'});
+    else nav({name:view.desde==='home'?'home':'inicio'});
   }
   else if(a==='guardar')guardar();
   else if(a==='guardarnota')guardarNota();
@@ -1014,6 +1126,12 @@ document.addEventListener('click',async e=>{
   else if(a==='verfoto'){const v=$('#visor');v.querySelector('img').src=el.querySelector('img').src;if(v.showModal)v.showModal()}
   else if(a==='cierrafoto')$('#visor').close();
   else if(a==='resumen')nav({name:'resumen',id:el.dataset.m||''});
+  else if(a==='recmas'){cierraRec();ensuciaBorr()}
+  else if(a==='recsug'){ponRec(el.dataset.n);ensuciaBorr()}
+  else if(a==='recquita'){const v=recValor(),l=separaRec(v.value);l.splice(+el.dataset.i,1);v.value=l.join(', ');pintaRec();ensuciaBorr()}
+  else if(a==='recambio')nav({name:'recambio',id:el.dataset.k});
+  else if(a==='recjunta')juntaRec(el.dataset.k);
+  else if(a==='recsepara'){const x=recAlias[el.dataset.k];if(x&&confirm(`¿Separar «${x.n}»? Volverá a contar aparte.`)){x.a='';x.ts=Date.now();guardaAlias();toast('Separado');render()}}
   else if(a==='rrango'){resRango=el.dataset.r;render()}
   else if(a==='seg'){
     const g=el.closest('.seg'),i=g.querySelector('input');
@@ -1027,9 +1145,12 @@ document.addEventListener('click',async e=>{
   }
 });
 
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rec-txt'){e.preventDefault();cierraRec();ensuciaBorr()}});
+
 document.addEventListener('input',e=>{
   if(claveBorr(view))ensuciaBorr();
   if(e.target.id==='f-sint'||e.target.id==='f-maq')pintaParecidas();
+  if(e.target.id==='rec-txt'||e.target.id==='f-maq')pintaRec();
   const s=e.target.dataset&&e.target.dataset.search;if(!s)return;
   q=e.target.value;
   $('#lista').innerHTML=s==='home'?homeLista():maqLista();
@@ -1049,7 +1170,7 @@ document.addEventListener('change',async e=>{
 (async function init(){
   try{db=await openDB();recs=await idbAll('registros');logs=await idbAll('intercambios');parte=await idbAll('parte');if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
   catch(e){db=null}
-  try{history.replaceState({name:'home'},'')}catch(e){}
+  try{history.replaceState({name:'inicio'},'')}catch(e){}
   render();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
